@@ -54,6 +54,7 @@ interface IProps<T extends UpdateNodeCommand.RequestBody> {
     handleSubmit: () => void
     isDataSubmitting: boolean
     node: GetNodeCommand.Response['response']
+    nodeBalancersCard?: ReactNode
     nodeDetailsCard?: ReactNode
     nodeIntegrations: GetNodeIntegrationsCommand.Response['response']['nodeIntegrations']
     nodePlugins: GetNodePluginsCommand.Response['response']['nodePlugins']
@@ -68,6 +69,7 @@ export const BaseNodeForm = <T extends UpdateNodeCommand.RequestBody>(props: IPr
         nodeIntegrations,
         nodePlugins,
         secretKey,
+        nodeBalancersCard,
         nodeDetailsCard,
         nodeSystemCard,
         handleClose,
@@ -194,6 +196,17 @@ export const BaseNodeForm = <T extends UpdateNodeCommand.RequestBody>(props: IPr
                         />
                     </MotionStack>
                 </Group>
+            )}
+
+            {nodeBalancersCard && (
+                <MotionWrapper
+                    animate={{ opacity: 1, y: 0 }}
+                    initial={{ opacity: 0, y: 20 }}
+                    style={{ marginTop: 16 }}
+                    transition={{ duration: 0.3 }}
+                >
+                    {nodeBalancersCard}
+                </MotionWrapper>
             )}
 
             <ModalFooter isMobile={isMobile}>

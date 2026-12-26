@@ -979,6 +979,24 @@
       "kernel": "Kernel"
     }
   },
+  "node-balancers-card": {
+    "title": "Balancers",
+    "collected-at": "Snapshot {{time}}",
+    "empty-pool": "Empty pool",
+    "selected-count": "{{count}} selected",
+    "selector": "Selector",
+    "expected": "Expected",
+    "selected": "Selected",
+    "tag": "Tag",
+    "status": "Status",
+    "delay": "Delay",
+    "cost": "Cost",
+    "score": "Score",
+    "load-failed": "Could not load balancer state",
+    "no-data": "No balancer data for this node",
+    "unavailable": "Balancer state is unavailable",
+    "no-balancers": "This node has no balancers"
+  },
   "node-stats": {
     "card": {
       "traffic-refill-in-days": "Traffic refill in (days):",

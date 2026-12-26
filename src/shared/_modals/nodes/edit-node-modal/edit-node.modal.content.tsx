@@ -1,5 +1,6 @@
 import { useForm, schemaResolver } from '@mantine/form'
 import { UpdateNodeCommand } from '@remnawave/backend-contract'
+import { NodeBalancersCardWidget } from '@widgets/dashboard/nodes/node-balancers-card'
 import { NodeDetailsCardWidget } from '@widgets/dashboard/nodes/node-details-card'
 import { NodeSystemCardWidget } from '@widgets/dashboard/nodes/node-system-card'
 import { motion } from 'motion/react'
@@ -154,6 +155,7 @@ export const EditNodeByUuidModalContent = (props: IProps) => {
             handleSubmit={handleSubmit}
             isDataSubmitting={isUpdateNodePending}
             node={fetchedNode}
+            nodeBalancersCard={<NodeBalancersCardWidget nodeUuid={fetchedNode.uuid} />}
             nodeDetailsCard={<NodeDetailsCardWidget node={fetchedNode} />}
             nodeIntegrations={nodeIntegrations.nodeIntegrations}
             nodePlugins={nodePlugins.nodePlugins}

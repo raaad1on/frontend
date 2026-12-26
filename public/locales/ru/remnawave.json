@@ -979,6 +979,24 @@
       "kernel": "Ядро"
     }
   },
+  "node-balancers-card": {
+    "title": "Балансиры",
+    "collected-at": "Снимок {{time}}",
+    "empty-pool": "Пустой пул",
+    "selected-count": "Выбрано {{count}}",
+    "selector": "Селектор",
+    "expected": "Expected",
+    "selected": "Выбраны",
+    "tag": "Тег",
+    "status": "Статус",
+    "delay": "Задержка",
+    "cost": "Cost",
+    "score": "Score",
+    "load-failed": "Не удалось загрузить состояние балансиров",
+    "no-data": "Для этой ноды нет данных балансиров",
+    "unavailable": "Состояние балансиров недоступно",
+    "no-balancers": "У этой ноды нет балансиров"
+  },
   "node-stats": {
     "card": {
       "traffic-refill-in-days": "Пополнение трафика через (дней):",

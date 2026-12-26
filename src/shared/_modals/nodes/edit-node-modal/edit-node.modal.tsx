@@ -38,7 +38,7 @@ export const EditNodeModal = NiceModal.create((props: IProps) => {
     return (
         <Modal
             {...modalProps}
-            size="1000px"
+            size="1100px"
             title={
                 <BaseOverlayHeader
                     countryCode={node?.countryCode}
