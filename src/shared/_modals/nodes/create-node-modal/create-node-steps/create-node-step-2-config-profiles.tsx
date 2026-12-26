@@ -1,12 +1,12 @@
 import { ShowConfigProfilesWithInboundsFeature } from '@features/ui/dashboard/nodes/show-config-profiles-with-inbounds'
 import { Button, Group, Skeleton, Stack } from '@mantine/core'
 import { UseFormReturnType } from '@mantine/form'
-import { CreateNodeCommand } from '@remnawave/backend-contract'
 import { useTranslation } from 'react-i18next'
 import { PiArrowLeft } from 'react-icons/pi'
 import { SiSecurityscorecard } from 'react-icons/si'
 import { TbCheck } from 'react-icons/tb'
 
+import { TCreateNodeWithChannel } from '@shared/api/contracts/nodes-channel-limit.contract'
 import { useGetConfigProfiles } from '@shared/api/hooks'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { SectionCard } from '@shared/ui/section-card'
@@ -15,7 +15,7 @@ import { CopyDockerComposeWidget } from './copy-docker-compose.widget'
 
 interface IProps {
     // oxlint-disable-next-line
-    form: UseFormReturnType<CreateNodeCommand.RequestBody, any>
+    form: UseFormReturnType<TCreateNodeWithChannel, any>
     isCreating: boolean
     onCreateNode: () => void
     onPrev: () => void

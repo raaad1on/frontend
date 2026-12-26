@@ -14,7 +14,6 @@ import {
     UnstyledButton
 } from '@mantine/core'
 import { UseFormReturnType } from '@mantine/form'
-import { CreateNodeCommand } from '@remnawave/backend-contract'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PiArrowRight, PiTagDuotone } from 'react-icons/pi'
@@ -28,9 +27,11 @@ import {
     TbWorld
 } from 'react-icons/tb'
 
+import { TCreateNodeWithChannel } from '@shared/api/contracts/nodes-channel-limit.contract'
 import { useGetNodePlugins, useGetNodesTags } from '@shared/api/hooks'
 import { CopyableFieldShared } from '@shared/ui/copyable-field/copyable-field'
 import { COUNTRIES } from '@shared/ui/forms/nodes/base-node-form/constants'
+import { NodeChannelLimitFields } from '@shared/ui/forms/nodes/base-node-form/node-channel-limit.card'
 import { SelectInfraProviderShared } from '@shared/ui/infra-billing/select-infra-provider/select-infra-provider.shared'
 import { TagInputPill } from '@shared/ui/tag-input-pill'
 
@@ -38,7 +39,7 @@ import { CopyDockerComposeWidget } from './copy-docker-compose.widget'
 
 interface IProps {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    form: UseFormReturnType<CreateNodeCommand.RequestBody, any>
+    form: UseFormReturnType<TCreateNodeWithChannel, any>
     onNext: () => void
     port: number
     secretKey: string | undefined
@@ -270,6 +271,8 @@ export const CreateNodeStep1Connection = ({ form, onNext, secretKey, port }: IPr
                         </Popover.Dropdown>
                     </Popover>
                 </Stack>
+
+                <NodeChannelLimitFields form={form} />
 
                 <Stack gap="xs" mt="auto">
                     <CopyDockerComposeWidget port={port} />

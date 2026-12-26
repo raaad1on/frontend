@@ -22,9 +22,15 @@ import { TbAlertCircle, TbPackage, TbPlugConnected } from 'react-icons/tb'
 import { Logo } from '@shared/ui/logo'
 import { XrayLogo } from '@shared/ui/logos'
 import { prettifyBytesUtil, prettySiRealtimeBytesUtil } from '@shared/utils/bytes'
+import {
+    bitsToBytesPerSec,
+    effectiveChannelLimitBits,
+    readChannelLimitBits
+} from '@shared/utils/channel-limit/channel-limit'
 import { faviconResolver } from '@shared/utils/misc'
 import { getNodeResetDaysUtil, getXrayUptimeUtil } from '@shared/utils/time-utils'
 
+import { NodeChannelLimit } from '../node-channel-limit/node-channel-limit'
 import { NodeStatusBadgeWidget } from '../node-status-badge'
 import { IProps } from './interfaces'
 import classes from './NodeCard.module.css'
@@ -115,51 +121,57 @@ export const NodeCardWidget = memo((props: IProps) => {
     const { backgroundColor, borderColor, boxShadow } = getNodeColors(node)
     const progressColor = getProgressColor(percentage, fallbackProgress)
 
-    const { ramPercentage, ramColor, rxSpeed, txSpeed, loadAvg, cpus } = useMemo(() => {
-        if (!node.system)
-            return {
-                ramPercentage: null,
-                ramColor: 'teal',
-                rxSpeed: null,
-                txSpeed: null,
-                loadAvg: null,
-                cpus: 1
-            }
-        const { memoryTotal, cpus } = node.system.info
-        const { memoryUsed, loadAvg } = node.system.stats
+    const { ramPercentage, ramColor, rxSpeed, txSpeed, loadAvg, cpus, channelUsage } =
+        useMemo(() => {
+            if (!node.system)
+                return {
+                    ramPercentage: null,
+                    ramColor: 'teal',
+                    rxSpeed: null,
+                    txSpeed: null,
+                    loadAvg: null,
+                    cpus: 1,
+                    channelUsage: null
+                }
+            const { memoryTotal, cpus } = node.system.info
+            const { memoryUsed, loadAvg } = node.system.stats
 
-        const ramPercentage = Math.round((memoryUsed / memoryTotal) * 100)
+            const ramPercentage = Math.round((memoryUsed / memoryTotal) * 100)
 
-        let ramColor = 'teal'
-        if (ramPercentage > 90) ramColor = 'red'
-        if (ramPercentage > 70) ramColor = 'yellow'
+            let ramColor = 'teal'
+            if (ramPercentage > 90) ramColor = 'red'
+            if (ramPercentage > 70) ramColor = 'yellow'
 
-        if (!node.system.stats.interface)
+            if (!node.system.stats.interface)
+                return {
+                    ramPercentage,
+                    ramColor,
+                    rxSpeed: null,
+                    txSpeed: null,
+                    loadAvg: null,
+                    cpus: 1,
+                    channelUsage: null
+                }
+
+            const rxBytesPerSec = node.system.stats.interface.rxBytesPerSec ?? 0
+            const txBytesPerSec = node.system.stats.interface.txBytesPerSec ?? 0
+
             return {
                 ramPercentage,
                 ramColor,
-                rxSpeed: null,
-                txSpeed: null,
-                loadAvg: null,
-                cpus: 1
+                rxSpeed: prettySiRealtimeBytesUtil(rxBytesPerSec, true, true),
+                txSpeed: prettySiRealtimeBytesUtil(txBytesPerSec, true, true),
+                loadAvg,
+                cpus,
+                channelUsage: {
+                    ceilingBytesPerSec: bitsToBytesPerSec(
+                        effectiveChannelLimitBits(readChannelLimitBits(node))
+                    ),
+                    rxBytesPerSec,
+                    txBytesPerSec
+                }
             }
-        return {
-            ramPercentage,
-            ramColor,
-            rxSpeed: prettySiRealtimeBytesUtil(
-                node.system.stats.interface.rxBytesPerSec,
-                true,
-                true
-            ),
-            txSpeed: prettySiRealtimeBytesUtil(
-                node.system.stats.interface.txBytesPerSec,
-                true,
-                true
-            ),
-            loadAvg,
-            cpus
-        }
-    }, [node.system])
+        }, [node])
 
     const handleCopy = (e: React.MouseEvent) => {
         e.stopPropagation()
@@ -444,6 +456,14 @@ export const NodeCardWidget = memo((props: IProps) => {
                                 {txSpeed ?? '—'}
                             </Text>
                         </Flex>
+                        {channelUsage && (
+                            <NodeChannelLimit
+                                ceilingBytesPerSec={channelUsage.ceilingBytesPerSec}
+                                compact
+                                rxBytesPerSec={channelUsage.rxBytesPerSec}
+                                txBytesPerSec={channelUsage.txBytesPerSec}
+                            />
+                        )}
                         <Flex align="center" gap="md" ml="auto">
                             {pluginsName && (
                                 <Flex align="center" gap={4} maw={150}>
@@ -641,32 +661,58 @@ export const NodeCardWidget = memo((props: IProps) => {
                         </Flex>
                     </Flex>
 
-                    <Flex align="center" gap="md" mt="xs">
-                        <Flex align="center" gap={6} style={{ flex: 1, maxWidth: 160 }}>
+                    <Flex align="center" gap="sm" justify="space-between" mt="xs" wrap="wrap">
+                        <Flex align="center" gap={4} style={{ flexShrink: 0 }}>
                             <PiMemoryDuotone className={classes.icon} size={12} />
-                            <Progress
-                                color={ramColor}
-                                radius="sm"
-                                size="xs"
-                                style={{ flex: 1 }}
-                                value={ramPercentage ?? 0}
-                            />
-                            <Text c="dimmed" ff="monospace" size="xs">
+                            <Text c={ramColor} ff="monospace" size="xs">
                                 {ramPercentage !== null ? `${ramPercentage}%` : '—'}
                             </Text>
                         </Flex>
-                        <Flex align="center" gap={4}>
-                            <PiArrowUpDuotone color="var(--mantine-color-cyan-5)" size={10} />
-                            <Text c="dimmed" ff="monospace" size="xs">
-                                {txSpeed ?? '—'}
-                            </Text>
+                        <Flex align="center" gap={4} style={{ flexShrink: 0 }}>
+                            <PiCpuDuotone className={classes.icon} size={12} />
+                            {loadAvg ? (
+                                <Text ff="monospace" size="xs">
+                                    {loadAvg.map((load, i) => (
+                                        <Text
+                                            c={getLoadColor(load, cpus)}
+                                            component="span"
+                                            ff="monospace"
+                                            key={i}
+                                            size="xs"
+                                        >
+                                            {i > 0 && ' '}
+                                            {load.toFixed(2)}
+                                        </Text>
+                                    ))}
+                                </Text>
+                            ) : (
+                                <Text c="dimmed" ff="monospace" size="xs">
+                                    {'—'}
+                                </Text>
+                            )}
                         </Flex>
-                        <Flex align="center" gap={4}>
-                            <PiArrowDownDuotone color="var(--mantine-color-teal-5)" size={10} />
-                            <Text c="dimmed" ff="monospace" size="xs">
-                                {rxSpeed ?? '—'}
-                            </Text>
+                        <Flex align="center" gap="sm" style={{ flexShrink: 0 }}>
+                            <Flex align="center" gap={4}>
+                                <PiArrowUpDuotone color="var(--mantine-color-cyan-5)" size={10} />
+                                <Text c="dimmed" ff="monospace" size="xs">
+                                    {txSpeed ?? '—'}
+                                </Text>
+                            </Flex>
+                            <Flex align="center" gap={4}>
+                                <PiArrowDownDuotone color="var(--mantine-color-teal-5)" size={10} />
+                                <Text c="dimmed" ff="monospace" size="xs">
+                                    {rxSpeed ?? '—'}
+                                </Text>
+                            </Flex>
                         </Flex>
+                        {channelUsage && (
+                            <NodeChannelLimit
+                                ceilingBytesPerSec={channelUsage.ceilingBytesPerSec}
+                                compact
+                                rxBytesPerSec={channelUsage.rxBytesPerSec}
+                                txBytesPerSec={channelUsage.txBytesPerSec}
+                            />
+                        )}
                     </Flex>
                 </Box>
             )}

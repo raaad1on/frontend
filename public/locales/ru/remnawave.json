@@ -402,6 +402,10 @@
     "consumption": "Расход",
     "core-configuration": "Конфигурация ядра",
     "tracking-and-billing": "Учёт и биллинг",
+    "guaranteed-channel": "Гарантированный канал",
+    "channel-limit": "Потолок",
+    "channel-unit": "Единица",
+    "channel-limit-hint": "Если поле пустое, используется 1 Gbit/s.",
     "management": "Управление"
   },
   "home": {
@@ -960,7 +964,10 @@
       "disable-node": "Выключить ноду",
       "config-profile-or-inbounds-is-missing": "Не задан профиль или инбаунды",
       "xray-core-version": "Версия Xray Core",
-      "remnawave-node-version": "Версия ноды, @remnawave/node"
+      "remnawave-node-version": "Версия ноды, @remnawave/node",
+      "balancers": "Балансиры",
+      "channel": "Канал",
+      "channel-limit": "лимит"
     }
   },
   "config-profiles": {
@@ -991,7 +998,7 @@
     "status": "Статус",
     "delay": "Задержка",
     "cost": "Cost",
-    "score": "Score",
+    "stdev": "Stdev",
     "load-failed": "Не удалось загрузить состояние балансиров",
     "no-data": "Для этой ноды нет данных балансиров",
     "unavailable": "Состояние балансиров недоступно",

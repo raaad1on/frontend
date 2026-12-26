@@ -402,6 +402,10 @@
     "consumption": "مصرف",
     "core-configuration": "پیکربندی هسته",
     "tracking-and-billing": "پایش و صورتحساب‌ها",
+    "guaranteed-channel": "کانال تضمینی",
+    "channel-limit": "سقف",
+    "channel-unit": "واحد",
+    "channel-limit-hint": "اگر فیلد خالی باشد، از 1 Gbit/s استفاده می‌شود.",
     "management": "مدیریت"
   },
   "home": {
@@ -960,7 +964,10 @@
       "disable-node": "غیرفعالسازی نود",
       "config-profile-or-inbounds-is-missing": "پروفایل پیکربندی یا اینباند وجود ندارد",
       "xray-core-version": "نسخه هسته Xray",
-      "remnawave-node-version": "نسخه نود، @remnawave/node"
+      "remnawave-node-version": "نسخه نود، @remnawave/node",
+      "balancers": "Balancers",
+      "channel": "کانال",
+      "channel-limit": "سقف"
     }
   },
   "config-profiles": {

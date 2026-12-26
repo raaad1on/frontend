@@ -38,7 +38,15 @@ import { XrayLogo } from '@shared/ui/logos'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { SectionCard } from '@shared/ui/section-card'
 import { prettifyBytesUtil } from '@shared/utils/bytes'
+import {
+    bitsToBytesPerSec,
+    effectiveChannelLimitBits,
+    readChannelLimitBits
+} from '@shared/utils/channel-limit/channel-limit'
 import { getNodeResetDaysUtil, getXrayUptimeUtil } from '@shared/utils/time-utils'
+
+import { NodeChannelLimit } from '../node-channel-limit/node-channel-limit'
+import { NodeBalancersSummary } from './node-balancers-summary'
 
 interface IProps {
     node: GetNodeCommand.Response['response']
@@ -470,6 +478,22 @@ export const NodeDetailsCardWidget = memo((props: IProps) => {
                     </SimpleGrid>
                 </SectionCard.Section>
             )}
+
+            {node.system?.stats.interface && (
+                <SectionCard.Section>
+                    <NodeChannelLimit
+                        ceilingBytesPerSec={bitsToBytesPerSec(
+                            effectiveChannelLimitBits(readChannelLimitBits(node))
+                        )}
+                        rxBytesPerSec={node.system.stats.interface.rxBytesPerSec ?? 0}
+                        txBytesPerSec={node.system.stats.interface.txBytesPerSec ?? 0}
+                    />
+                </SectionCard.Section>
+            )}
+
+            <SectionCard.Section>
+                <NodeBalancersSummary nodeUuid={node.uuid} />
+            </SectionCard.Section>
         </SectionCard.Root>
     )
 })

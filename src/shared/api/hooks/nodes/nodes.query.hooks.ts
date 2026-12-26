@@ -10,6 +10,10 @@ import { keepPreviousData } from '@tanstack/react-query'
 
 import { sToMs } from '@shared/utils/time-utils'
 
+import {
+    GetNodeWithChannelCommand,
+    GetNodesWithChannelCommand
+} from '../../contracts/nodes-channel-limit.contract'
 import { createGetQueryHook, errorHandler } from '../../tsq-helpers'
 
 export const nodesQueryKeys = createQueryKeys('nodes', {
@@ -32,7 +36,7 @@ export const nodesQueryKeys = createQueryKeys('nodes', {
 
 export const useGetNodes = createGetQueryHook({
     endpoint: GetNodesCommand.TSQ_url,
-    responseSchema: GetNodesCommand.ResponseSchema,
+    responseSchema: GetNodesWithChannelCommand.ResponseSchema,
     getQueryKey: () => nodesQueryKeys.getAllNodes.queryKey,
     rQueryParams: {
         refetchOnMount: true,
@@ -43,7 +47,7 @@ export const useGetNodes = createGetQueryHook({
 
 export const useGetNode = createGetQueryHook({
     endpoint: GetNodeCommand.TSQ_url,
-    responseSchema: GetNodeCommand.ResponseSchema,
+    responseSchema: GetNodeWithChannelCommand.ResponseSchema,
     routeParamsSchema: GetNodeCommand.RequestParamSchema,
     getQueryKey: ({ route }) => nodesQueryKeys.getNode(route!).queryKey,
     rQueryParams: {

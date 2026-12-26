@@ -402,6 +402,10 @@
     "consumption": "流量消耗",
     "core-configuration": "核心配置",
     "tracking-and-billing": "跟踪与计费",
+    "guaranteed-channel": "保证带宽",
+    "channel-limit": "上限",
+    "channel-unit": "单位",
+    "channel-limit-hint": "如果字段为空，则使用 1 Gbit/s。",
     "management": "管理"
   },
   "home": {
@@ -960,7 +964,10 @@
       "disable-node": "禁用节点",
       "config-profile-or-inbounds-is-missing": "缺少配置文件或者入站配置",
       "xray-core-version": "Xray 核心版本",
-      "remnawave-node-version": "节点版本，@remnawave/节点"
+      "remnawave-node-version": "节点版本，@remnawave/节点",
+      "balancers": "均衡器",
+      "channel": "通道",
+      "channel-limit": "上限"
     }
   },
   "config-profiles": {

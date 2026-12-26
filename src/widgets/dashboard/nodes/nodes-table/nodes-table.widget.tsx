@@ -80,7 +80,7 @@ export const NodesTableWidget = memo((props: IProps) => {
 
     const virtualizer = useWindowVirtualizer({
         count: state.length,
-        estimateSize: () => (isMobile ? 190 : 90),
+        estimateSize: () => (isMobile ? 250 : 110),
         overscan: 7,
         scrollMargin,
         getItemKey: (index) => state[index].uuid
@@ -248,6 +248,7 @@ export const NodesTableWidget = memo((props: IProps) => {
                                         <Box
                                             data-index={virtualItem.index}
                                             key={item.uuid}
+                                            ref={virtualizer.measureElement}
                                             style={{
                                                 position: 'absolute',
                                                 marginLeft: isMobile ? '0px' : '16px',

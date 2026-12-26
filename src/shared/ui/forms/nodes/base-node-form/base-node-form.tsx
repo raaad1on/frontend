@@ -20,7 +20,9 @@ import { TbCopy, TbDots } from 'react-icons/tb'
 
 import { useIsMobile } from '@shared/hooks'
 import { ModalFooter } from '@shared/ui/modal-footer'
+import { readChannelLimitBits } from '@shared/utils/channel-limit/channel-limit'
 
+import { NodeChannelLimitCard } from './node-channel-limit.card'
 import { NodeConfigProfilesCard } from './node-config-profiles.card'
 import { NodeConsumptionCard } from './node-consumption.card'
 import { NodeIpsCard } from './node-ips.card'
@@ -48,7 +50,11 @@ const cardVariants = {
     }
 }
 
-interface IProps<T extends UpdateNodeCommand.RequestBody> {
+type TNodeFormValues = UpdateNodeCommand.RequestBody & {
+    channelLimitBitsPerSec?: number | null
+}
+
+interface IProps<T extends TNodeFormValues> {
     form: UseFormReturnType<T>
     handleClose: () => void
     handleSubmit: () => void
@@ -62,7 +68,7 @@ interface IProps<T extends UpdateNodeCommand.RequestBody> {
     secretKey: GetNodeSecretKeyCommand.Response['response'] | undefined
 }
 
-export const BaseNodeForm = <T extends UpdateNodeCommand.RequestBody>(props: IProps<T>) => {
+export const BaseNodeForm = <T extends TNodeFormValues>(props: IProps<T>) => {
     const {
         form,
         node,
@@ -93,6 +99,13 @@ export const BaseNodeForm = <T extends UpdateNodeCommand.RequestBody>(props: IPr
                     {nodeDetailsCard && (
                         <MotionWrapper variants={cardVariants}>{nodeDetailsCard}</MotionWrapper>
                     )}
+
+                    <NodeChannelLimitCard
+                        cardVariants={cardVariants}
+                        form={form as never}
+                        initialBits={readChannelLimitBits(node)}
+                        motionWrapper={MotionWrapper}
+                    />
 
                     {nodeSystemCard && node.system && (
                         <MotionWrapper variants={cardVariants}>{nodeSystemCard}</MotionWrapper>
@@ -147,6 +160,13 @@ export const BaseNodeForm = <T extends UpdateNodeCommand.RequestBody>(props: IPr
                         {nodeDetailsCard && (
                             <MotionWrapper variants={cardVariants}>{nodeDetailsCard}</MotionWrapper>
                         )}
+
+                        <NodeChannelLimitCard
+                            cardVariants={cardVariants}
+                            form={form as never}
+                            initialBits={readChannelLimitBits(node)}
+                            motionWrapper={MotionWrapper}
+                        />
 
                         <NodeVitalsCard
                             cardVariants={cardVariants}

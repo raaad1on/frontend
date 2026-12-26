@@ -402,6 +402,10 @@
     "consumption": "Consumption",
     "core-configuration": "Core configuration",
     "tracking-and-billing": "Tracking & billing",
+    "guaranteed-channel": "Guaranteed channel",
+    "channel-limit": "Ceiling",
+    "channel-unit": "Unit",
+    "channel-limit-hint": "If the field is empty, 1 Gbit/s is used.",
     "management": "Management"
   },
   "home": {
@@ -960,7 +964,10 @@
       "disable-node": "Disable node",
       "config-profile-or-inbounds-is-missing": "Config profile or inbounds is missing",
       "xray-core-version": "Xray Core version",
-      "remnawave-node-version": "Node version, @remnawave/node"
+      "remnawave-node-version": "Node version, @remnawave/node",
+      "balancers": "Balancers",
+      "channel": "Channel",
+      "channel-limit": "limit"
     }
   },
   "config-profiles": {
@@ -991,7 +998,7 @@
     "status": "Status",
     "delay": "Delay",
     "cost": "Cost",
-    "score": "Score",
+    "stdev": "Stdev",
     "load-failed": "Could not load balancer state",
     "no-data": "No balancer data for this node",
     "unavailable": "Balancer state is unavailable",

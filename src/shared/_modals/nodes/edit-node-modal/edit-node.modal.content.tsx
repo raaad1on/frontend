@@ -1,5 +1,4 @@
 import { useForm, schemaResolver } from '@mantine/form'
-import { UpdateNodeCommand } from '@remnawave/backend-contract'
 import { NodeBalancersCardWidget } from '@widgets/dashboard/nodes/node-balancers-card'
 import { NodeDetailsCardWidget } from '@widgets/dashboard/nodes/node-details-card'
 import { NodeSystemCardWidget } from '@widgets/dashboard/nodes/node-system-card'
@@ -7,6 +6,10 @@ import { motion } from 'motion/react'
 import { useEffect, useRef } from 'react'
 
 import { queryClient } from '@shared/api'
+import {
+    TUpdateNodeWithChannel,
+    UpdateNodeWithChannelCommand
+} from '@shared/api/contracts/nodes-channel-limit.contract'
 import {
     configProfilesQueryKeys,
     nodesQueryKeys,
@@ -19,6 +22,7 @@ import {
 import { BaseNodeForm } from '@shared/ui/forms/nodes/base-node-form/base-node-form'
 import { LoaderModalShared } from '@shared/ui/loader-modal'
 import { withNodeIpsErrors } from '@shared/ui/node-ips'
+import { readChannelLimitBits } from '@shared/utils/channel-limit/channel-limit'
 
 interface IProps {
     nodeUuid: string
@@ -30,7 +34,7 @@ export const EditNodeByUuidModalContent = (props: IProps) => {
 
     const isFormInitialized = useRef(false)
 
-    const form = useForm<UpdateNodeCommand.RequestBody>({
+    const form = useForm<TUpdateNodeWithChannel>({
         name: 'edit-node-form',
         mode: 'uncontrolled',
         onValuesChange: (values) => {
@@ -39,7 +43,7 @@ export const EditNodeByUuidModalContent = (props: IProps) => {
             }
         },
         validate: withNodeIpsErrors(
-            schemaResolver(UpdateNodeCommand.RequestBodySchema.omit({ uuid: true }))
+            schemaResolver(UpdateNodeWithChannelCommand.RequestBodySchema.omit({ uuid: true }))
         )
     })
 
@@ -107,7 +111,8 @@ export const EditNodeByUuidModalContent = (props: IProps) => {
 
                 providerUuid: fetchedNode.providerUuid ?? undefined,
                 activePluginUuid: fetchedNode.activePluginUuid ?? undefined,
-                note: fetchedNode.note ?? undefined
+                note: fetchedNode.note ?? undefined,
+                channelLimitBitsPerSec: readChannelLimitBits(fetchedNode)
             })
         }
     }, [fetchedNode])
@@ -119,7 +124,7 @@ export const EditNodeByUuidModalContent = (props: IProps) => {
 
         const changedValues = Object.fromEntries(
             Object.entries(values).filter(([field]) => form.isDirty(field))
-        ) as Partial<UpdateNodeCommand.RequestBody>
+        ) as Partial<TUpdateNodeWithChannel>
 
         updateNode({
             variables: {

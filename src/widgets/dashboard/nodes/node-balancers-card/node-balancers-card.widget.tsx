@@ -5,6 +5,7 @@ import { PiTreeStructureDuotone } from 'react-icons/pi'
 
 import {
     TNodesBalancer,
+    TNodesBalancerMember,
     TNodesBalancerMemberStatus
 } from '@shared/api/contracts/nodes-balancers.contract'
 import { useGetNodesBalancers } from '@shared/api/hooks'
@@ -28,8 +29,13 @@ function formatDelay(delayMs: number | null): string {
     return delayMs === null ? '—' : `${delayMs} ms`
 }
 
-function formatScore(score: number | null): string {
-    return score === null ? '—' : String(score)
+function formatStdev(member: TNodesBalancerMember): string {
+    const deviationNs = member.healthPing?.deviationNs
+    if (deviationNs === undefined || deviationNs === null) return '—'
+
+    const deviationMs = deviationNs / 1_000_000
+    const rounded = Math.round(deviationMs * 10) / 10
+    return `${rounded} ms`
 }
 
 const BalancerBlock = memo(({ balancer }: { balancer: TNodesBalancer }) => {
@@ -82,7 +88,7 @@ const BalancerBlock = memo(({ balancer }: { balancer: TNodesBalancer }) => {
                             <Table.Th>{t('node-balancers-card.status')}</Table.Th>
                             <Table.Th>{t('node-balancers-card.delay')}</Table.Th>
                             <Table.Th>{t('node-balancers-card.cost')}</Table.Th>
-                            <Table.Th>{t('node-balancers-card.score')}</Table.Th>
+                            <Table.Th>{t('node-balancers-card.stdev')}</Table.Th>
                         </Table.Tr>
                     </Table.Thead>
                     <Table.Tbody>
@@ -107,7 +113,7 @@ const BalancerBlock = memo(({ balancer }: { balancer: TNodesBalancer }) => {
                                     <Text size="sm">{member.cost}</Text>
                                 </Table.Td>
                                 <Table.Td>
-                                    <Text size="sm">{formatScore(member.score)}</Text>
+                                    <Text size="sm">{formatStdev(member)}</Text>
                                 </Table.Td>
                             </Table.Tr>
                         ))}
