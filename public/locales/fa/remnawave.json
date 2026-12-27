@@ -650,7 +650,9 @@
   "nodes-realtime-metrics": {
     "widget": {
       "download-speed": "Download speed",
-      "upload-speed": "Upload speed"
+      "upload-speed": "Upload speed",
+      "channel-capacity": "of {{ceiling}} · {{percent}}%",
+      "tag-capacity": "{{count}} nodes · of {{ceiling}} · {{percent}}%"
     }
   },
   "internal-squads-usage-drawer": {

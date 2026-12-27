@@ -46,8 +46,8 @@ export function MetricCardShared(props: IMetricCardProps) {
                     <IconComponent size={iconSize} />
                 </ThemeIcon>
 
-                <Stack gap={0} miw={0}>
-                    <Text className={classes.title} truncate="end">
+                <Stack gap={0} miw={0} style={{ flex: 1 }}>
+                    <Text className={classes.title}>
                         {title}
                     </Text>
                     {isLoading ? (

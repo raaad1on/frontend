@@ -14,8 +14,10 @@ import {
     useGetNodes
 } from '@shared/api/hooks'
 import { usePreventTableBackScroll } from '@shared/hooks'
-import { DataTableControls, LoadingScreen, sortRecords } from '@shared/ui'
+import { DataTableControls, filterByTag, LoadingScreen, sortRecords } from '@shared/ui'
 import { sToMs } from '@shared/utils/time-utils'
+
+import { useNodesActiveTag } from '@entities/dashboard/view-preferences-store'
 
 import {
     getNodesTableColumns,
@@ -31,7 +33,7 @@ interface IProps {
     setSelectedRecords: (records: NodeType[]) => void
 }
 
-const NODES_CACHE_KEY = 'nodes-datatable-nodes-v8'
+const NODES_CACHE_KEY = 'nodes-datatable-nodes-v9'
 const DEFAULT_SORT_STATUS: DataTableSortStatus<NodeType> = {
     columnAccessor: 'viewPosition',
     direction: 'asc'
@@ -40,6 +42,7 @@ const DEFAULT_SORT_STATUS: DataTableSortStatus<NodeType> = {
 export const NodesDataTableWidget = memo((props: IProps) => {
     const { nodes, selectedRecords, setSelectedRecords } = props
     const { t } = useTranslation()
+    const activeTag = useNodesActiveTag()
 
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus<NodeType>>(DEFAULT_SORT_STATUS)
 
@@ -166,7 +169,7 @@ export const NodesDataTableWidget = memo((props: IProps) => {
     const filteredAndSortedNodes = useMemo(() => {
         if (!nodes) return []
 
-        const filtered = nodes.filter((node) => {
+        const filtered = filterByTag(nodes, activeTag).filter((node) => {
             if (
                 debouncedNameQuery &&
                 !node.name.toLowerCase().includes(debouncedNameQuery.toLowerCase())
@@ -232,6 +235,7 @@ export const NodesDataTableWidget = memo((props: IProps) => {
         return sortRecords(filtered, sortStatus)
     }, [
         nodes,
+        activeTag,
         debouncedNameQuery,
         selectedTags,
         selectedProviders,

@@ -24,6 +24,12 @@ import {
     prettySiBytesUtil,
     prettySiRealtimeBytesUtil
 } from '@shared/utils/bytes'
+import {
+    bitsToBytesPerSec,
+    channelUtilization,
+    effectiveChannelLimitBits,
+    readChannelLimitBits
+} from '@shared/utils/channel-limit/channel-limit'
 import { faviconResolver } from '@shared/utils/misc'
 import { formatDurationUtil } from '@shared/utils/time-utils'
 
@@ -187,6 +193,21 @@ export function getNodesTableColumns(
                     nodeUuid={uuid}
                 />
             )
+        },
+
+        {
+            accessor: 'channelLimitBitsPerSec',
+            sortable: true,
+            title: 'Канал',
+            render: (node) => {
+                const rx = node.system?.stats.interface?.rxBytesPerSec ?? 0
+                const tx = node.system?.stats.interface?.txBytesPerSec ?? 0
+                const ceiling = bitsToBytesPerSec(
+                    effectiveChannelLimitBits(readChannelLimitBits(node))
+                )
+                const { percent } = channelUtilization(rx, tx, ceiling)
+                return `${percent}%`
+            }
         },
 
         {

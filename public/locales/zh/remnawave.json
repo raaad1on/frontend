@@ -650,7 +650,9 @@
   "nodes-realtime-metrics": {
     "widget": {
       "download-speed": "下载速度",
-      "upload-speed": "上传速度"
+      "upload-speed": "上传速度",
+      "channel-capacity": "上限 {{ceiling}} · {{percent}}%",
+      "tag-capacity": "{{count}} 台 · 上限 {{ceiling}} · {{percent}}%"
     }
   },
   "internal-squads-usage-drawer": {

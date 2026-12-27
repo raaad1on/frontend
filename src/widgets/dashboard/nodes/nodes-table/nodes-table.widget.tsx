@@ -18,15 +18,11 @@ import { showModal } from '@shared/_modals/show-modal'
 import { queryClient } from '@shared/api'
 import { nodesQueryKeys, useGetNodes, useReorderNodes } from '@shared/api/hooks'
 import { useIsMobile } from '@shared/hooks'
-import { filterByTag, TagFilterBar } from '@shared/ui'
+import { filterByTag } from '@shared/ui'
 import { EmptyPageLayout } from '@shared/ui/layouts/empty-page'
 import { sToMs } from '@shared/utils/time-utils'
 
-import {
-    useExperimentalFeature,
-    useNodesActiveTag,
-    useViewPreferencesStoreActions
-} from '@entities/dashboard/view-preferences-store'
+import { useExperimentalFeature, useNodesActiveTag } from '@entities/dashboard/view-preferences-store'
 
 import { NodeCardWidget } from '../node-card'
 import { NodesSpotlightSearchWidget } from '../nodes-spotlight-search'
@@ -39,7 +35,6 @@ export const NodesTableWidget = memo((props: IProps) => {
     const { nodes, nodePlugins, nodeIntegrations } = props
 
     const activeTag = useNodesActiveTag()
-    const { setNodesActiveTag } = useViewPreferencesStoreActions()
     const isNodeIntegrationsEnabled = useExperimentalFeature('nodeIntegrations')
 
     const visibleNodes = useMemo(() => filterByTag(nodes ?? [], activeTag), [nodes, activeTag])
@@ -220,8 +215,6 @@ export const NodesTableWidget = memo((props: IProps) => {
 
     return (
         <>
-            <TagFilterBar activeTag={activeTag} items={nodes} onChange={setNodesActiveTag} />
-
             <DragDropProvider
                 modifiers={[RestrictToVerticalAxis]}
                 onDragEnd={handleDragEnd}
