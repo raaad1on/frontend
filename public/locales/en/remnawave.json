@@ -653,8 +653,6 @@
       "upload-speed": "Upload speed",
       "channel-capacity": "of {{ceiling}} · {{percent}}%",
       "tag-capacity": "{{count}} nodes · of {{ceiling}} · {{percent}}%",
-      "fleet-scope": "Speeds for the whole fleet. Click a tag to filter the list.",
-      "filtered-scope": "Speeds for tag {{tag}}. Click again to clear the filter.",
       "unique-online": "unique users",
       "problem-nodes": "Nodes",
       "problem-nodes-ok": "Need attention",

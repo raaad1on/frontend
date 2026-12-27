@@ -653,8 +653,6 @@
       "upload-speed": "Скорость отдачи",
       "channel-capacity": "из {{ceiling}} · {{percent}}%",
       "tag-capacity": "нод: {{count}} · из {{ceiling}} · {{percent}}%",
-      "fleet-scope": "Скорости по всему флоту. Нажмите тег, чтобы отфильтровать список.",
-      "filtered-scope": "Скорости по тегу {{tag}}. Повторное нажатие снимает фильтр.",
       "unique-online": "уникальные пользователи",
       "problem-nodes": "Ноды",
       "problem-nodes-ok": "Требуют внимания",

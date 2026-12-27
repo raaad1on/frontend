@@ -8,12 +8,19 @@ import { channelColor, channelUtilization } from '@shared/utils/channel-limit/ch
 interface IProps {
     ceilingBytesPerSec: number
     compact?: boolean
+    gaugeClassName?: string
     rxBytesPerSec: number
     txBytesPerSec: number
 }
 
 export function NodeChannelLimit(props: IProps) {
-    const { ceilingBytesPerSec, compact = false, rxBytesPerSec, txBytesPerSec } = props
+    const {
+        ceilingBytesPerSec,
+        compact = false,
+        gaugeClassName,
+        rxBytesPerSec,
+        txBytesPerSec
+    } = props
     const { t } = useTranslation()
     const { percent } = channelUtilization(rxBytesPerSec, txBytesPerSec, ceilingBytesPerSec)
     const color = channelColor(percent)
@@ -24,9 +31,18 @@ export function NodeChannelLimit(props: IProps) {
     if (compact) {
         return (
             <Flex align="center" gap={6} style={{ flexShrink: 0 }}>
-                <PiGaugeDuotone color={`var(--mantine-color-${color}-5)`} size={12} />
+                <PiGaugeDuotone
+                    className={gaugeClassName}
+                    color={`var(--mantine-color-${color}-5)`}
+                    size={12}
+                />
                 <Progress color={color} radius="xl" size="xs" value={percent} w={42} />
-                <Text c={color} ff="monospace" size="xs">
+                <Text
+                    c={color}
+                    ff="monospace"
+                    size="xs"
+                    style={{ width: '4ch', textAlign: 'right', flexShrink: 0 }}
+                >
                     {percent}%
                 </Text>
             </Flex>

@@ -152,12 +152,6 @@ export function NodesRealtimeUsageMetrics(props: IProps) {
             }))
     }, [nodes])
 
-    const scopeLabel = activeTag
-        ? t('nodes-realtime-metrics.widget.filtered-scope', {
-              tag: activeTag === NO_TAG ? t('common.field.untagged') : activeTag
-          })
-        : t('nodes-realtime-metrics.widget.fleet-scope')
-
     const cards: IMetricCardProps[] = [
         {
             IconComponent: PiArrowDownDuotone,
@@ -206,10 +200,6 @@ export function NodesRealtimeUsageMetrics(props: IProps) {
 
     return (
         <Stack gap="xs">
-            <Text c="dimmed" size="xs">
-                {scopeLabel}
-            </Text>
-
             {isMobile ? (
                 <SimpleGrid cols={2} spacing="xs">
                     {cards.map((card) => (

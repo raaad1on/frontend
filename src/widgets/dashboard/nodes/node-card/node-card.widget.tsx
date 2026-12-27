@@ -74,8 +74,13 @@ const getProgressColor = (percentage: number, fallback: boolean) => {
     return 'teal.6'
 }
 
-function NodeProviderBadge(props: { compact?: boolean; faviconLink?: null | string; name: string }) {
-    const { compact = false, faviconLink, name } = props
+function NodeProviderBadge(props: {
+    compact?: boolean
+    faviconLink?: null | string
+    labeled?: boolean
+    name: string
+}) {
+    const { compact = false, faviconLink, labeled = !compact, name } = props
 
     return (
         <Tooltip events={{ focus: true, hover: true, touch: true }} label={name} withArrow>
@@ -106,7 +111,7 @@ function NodeProviderBadge(props: { compact?: boolean; faviconLink?: null | stri
                 size={compact ? 'md' : 'lg'}
                 variant="light"
             >
-                {!compact && <span className={classes.providerLabel}>{name}</span>}
+                {labeled && <span className={classes.providerLabel}>{name}</span>}
             </Badge>
         </Tooltip>
     )
@@ -162,68 +167,102 @@ export const NodeCardWidget = memo((props: IProps) => {
     const { backgroundColor, borderColor, boxShadow } = getNodeColors(node)
     const progressColor = getProgressColor(percentage, fallbackProgress)
 
-    const { ramPercentage, ramColor, rxSpeed, txSpeed, loadAvg, cpus, channelUsage } =
-        useMemo(() => {
-            if (!node.system)
-                return {
-                    ramPercentage: null,
-                    ramColor: 'teal',
-                    rxSpeed: null,
-                    txSpeed: null,
-                    loadAvg: null,
-                    cpus: 1,
-                    channelUsage: null
-                }
-            const { memoryTotal, cpus } = node.system.info
-            const { memoryUsed, loadAvg } = node.system.stats
+    const {
+        ramPercentage,
+        ramColor,
+        memoryUsed,
+        memoryFree,
+        memoryTotal,
+        rxSpeed,
+        txSpeed,
+        loadAvg,
+        cpus,
+        channelUsage
+    } = useMemo(() => {
+        if (!node.system)
+            return {
+                ramPercentage: null,
+                ramColor: 'teal',
+                memoryUsed: null,
+                memoryFree: null,
+                memoryTotal: null,
+                rxSpeed: null,
+                txSpeed: null,
+                loadAvg: null,
+                cpus: 1,
+                channelUsage: null
+            }
+        const { memoryTotal, cpus } = node.system.info
+        const { memoryUsed, memoryFree, loadAvg } = node.system.stats
 
-            const ramPercentage = Math.round((memoryUsed / memoryTotal) * 100)
+        const ramPercentage = Math.round((memoryUsed / memoryTotal) * 100)
 
-            let ramColor = 'teal'
-            if (ramPercentage > 70) ramColor = 'yellow'
-            if (ramPercentage > 90) ramColor = 'red'
+        let ramColor = 'teal'
+        if (ramPercentage > 70) ramColor = 'yellow'
+        if (ramPercentage > 90) ramColor = 'red'
 
-            if (!node.system.stats.interface)
-                return {
-                    ramPercentage,
-                    ramColor,
-                    rxSpeed: null,
-                    txSpeed: null,
-                    loadAvg: null,
-                    cpus: 1,
-                    channelUsage: null
-                }
-
-            const rxBytesPerSec = node.system.stats.interface.rxBytesPerSec ?? 0
-            const txBytesPerSec = node.system.stats.interface.txBytesPerSec ?? 0
-
+        if (!node.system.stats.interface)
             return {
                 ramPercentage,
                 ramColor,
-                rxSpeed: prettySiRealtimeBytesUtil(rxBytesPerSec, true, true),
-                txSpeed: prettySiRealtimeBytesUtil(txBytesPerSec, true, true),
-                loadAvg,
-                cpus,
-                channelUsage: {
-                    ceilingBytesPerSec: bitsToBytesPerSec(
-                        effectiveChannelLimitBits(readChannelLimitBits(node))
-                    ),
-                    rxBytesPerSec,
-                    txBytesPerSec
-                }
+                memoryUsed,
+                memoryFree,
+                memoryTotal,
+                rxSpeed: null,
+                txSpeed: null,
+                loadAvg: null,
+                cpus: 1,
+                channelUsage: null
             }
-        }, [node])
+
+        const rxBytesPerSec = node.system.stats.interface.rxBytesPerSec ?? 0
+        const txBytesPerSec = node.system.stats.interface.txBytesPerSec ?? 0
+
+        return {
+            ramPercentage,
+            ramColor,
+            memoryUsed,
+            memoryFree,
+            memoryTotal,
+            rxSpeed: prettySiRealtimeBytesUtil(rxBytesPerSec, true, true),
+            txSpeed: prettySiRealtimeBytesUtil(txBytesPerSec, true, true),
+            loadAvg,
+            cpus,
+            channelUsage: {
+                ceilingBytesPerSec: bitsToBytesPerSec(
+                    effectiveChannelLimitBits(readChannelLimitBits(node))
+                ),
+                rxBytesPerSec,
+                txBytesPerSec
+            }
+        }
+    }, [node])
 
     const hasIssue = useMemo(() => {
         if (node.isDisabled || !node.isConnected) return true
-        if (channelUsage && Math.max(channelUsage.rxBytesPerSec, channelUsage.txBytesPerSec) / channelUsage.ceilingBytesPerSec > 0.8) {
+        if (
+            channelUsage &&
+            Math.max(channelUsage.rxBytesPerSec, channelUsage.txBytesPerSec) /
+                channelUsage.ceilingBytesPerSec >
+                0.8
+        ) {
             return true
         }
         if (loadAvg && loadAvg[0] / cpus > 0.7) return true
         const snapshot = balancersSnapshot?.nodes.find((item) => item.nodeUuid === node.uuid)
         if (!snapshot?.ok) return false
-        return snapshot.balancers.some((balancer) => !isBalancerLiveOk(livePercent(balancer.members)))
-    }, [balancersSnapshot?.nodes, channelUsage, cpus, loadAvg, node.isConnected, node.isDisabled, node.uuid])
+        return snapshot.balancers.some(
+            (balancer) => !isBalancerLiveOk(livePercent(balancer.members))
+        )
+    }, [
+        balancersSnapshot?.nodes,
+        channelUsage,
+        cpus,
+        loadAvg,
+        node.isConnected,
+        node.isDisabled,
+        node.uuid
+    ])
 
     const handleCopy = (e: React.MouseEvent) => {
         e.stopPropagation()
@@ -270,25 +309,39 @@ export const NodeCardWidget = memo((props: IProps) => {
         'No data'
     )
 
-    const loadAverageValue = loadAvg ? (
-        <Text ff="monospace" size="xs">
-            {loadAvg.map((load, i) => (
+    const memoryLabel =
+        ramPercentage !== null && memoryUsed !== null && memoryTotal !== null ? (
+            <Stack gap={0}>
+                <Text fw={600} size="xs">
+                    Memory
+                </Text>
+                <Text size="xs">
+                    {`Used: ${prettifyBytesUtil(memoryUsed) || '0 B'} (${ramPercentage}%)`}
+                </Text>
+                <Text size="xs">{`Free: ${prettifyBytesUtil(memoryFree ?? 0) || '0 B'}`}</Text>
+                <Text size="xs">{`Total: ${prettifyBytesUtil(memoryTotal) || '0 B'}`}</Text>
+                <Text c="dimmed" mt={4} size="xs">
+                    {'0–70% normal · 70–90% high · >90% critical'}
+                </Text>
+            </Stack>
+        ) : (
+            'No data'
+        )
+
+    const loadAverageValue = (
+        <span className={classes.loadSlots}>
+            {(loadAvg ?? [null, null, null]).map((load, i) => (
                 <Text
-                    c={getLoadColor(load)}
-                    component="span"
+                    c={load === null ? 'dimmed' : getLoadColor(load)}
+                    className={clsx(classes.slot, classes.slotPercent)}
                     ff="monospace"
                     key={i}
                     size="xs"
                 >
-                    {i > 0 && ' '}
-                    {`${loadPercent(load)}%`}
+                    {load === null ? '—' : `${loadPercent(load)}%`}
                 </Text>
             ))}
-        </Text>
-    ) : (
-        <Text c="dimmed" ff="monospace" size="xs">
-            {'—'}
-        </Text>
+        </span>
     )
 
     return (
@@ -325,7 +378,7 @@ export const NodeCardWidget = memo((props: IProps) => {
                 <>
                     <div className={classes.desktopGrid}>
                         <div className={classes.desktopIdentity}>
-                            <Flex align="center" gap="sm">
+                            <Flex align="center" className={classes.identityRow} gap="sm">
                                 {isConfigMissing ? (
                                     <Badge
                                         color="red"
@@ -340,9 +393,9 @@ export const NodeCardWidget = memo((props: IProps) => {
                                         <NodeStatusBadgeWidget node={node} withText={false} />
                                         <Tooltip label={usersOnlineExact}>
                                             <Badge
+                                                className={classes.usersBadge}
                                                 color={usersOnline > 0 ? 'teal' : 'gray'}
                                                 leftSection={<PiUsersDuotone size={14} />}
-                                                miw="7ch"
                                                 size="lg"
                                                 variant="outline"
                                             >
@@ -383,7 +436,11 @@ export const NodeCardWidget = memo((props: IProps) => {
                                 <PiGlobeSimple className={classes.icon} size={14} />
                                 <Text
                                     c="dimmed"
-                                    className={classes.addressText}
+                                    className={clsx(
+                                        classes.addressText,
+                                        classes.slot,
+                                        classes.slotAddress
+                                    )}
                                     onClick={handleCopy}
                                     size="sm"
                                     title={node.address}
@@ -397,10 +454,21 @@ export const NodeCardWidget = memo((props: IProps) => {
                             <Box>
                                 <Flex direction="column" gap={4}>
                                     <Flex align="center" gap="sm" justify="space-between">
-                                        <Text c="dimmed" ff="monospace" fw={600} size="sm">
+                                        <Text
+                                            c="dimmed"
+                                            className={clsx(classes.slot, classes.slotTrafficUsed)}
+                                            ff="monospace"
+                                            fw={600}
+                                            size="sm"
+                                        >
                                             {prettyUsedData}
                                         </Text>
-                                        <Text c="dimmed" size="xs">
+                                        <Text
+                                            c="dimmed"
+                                            className={clsx(classes.slot, classes.slotTrafficLimit)}
+                                            ff="monospace"
+                                            size="xs"
+                                        >
                                             {maxData}
                                         </Text>
                                     </Flex>
@@ -418,44 +486,48 @@ export const NodeCardWidget = memo((props: IProps) => {
 
                         <div className={classes.desktopMeta}>
                             <Flex align="center" gap="xs" justify="space-between">
-                                {node.isTrafficTrackingActive ? (
-                                    <Flex align="center" gap={4}>
-                                        <PiArrowsCounterClockwise
-                                            className={classes.icon}
-                                            size={14}
-                                        />
-                                        <Text c="dimmed" size="sm">
-                                            {getNodeResetDaysUtil(node.trafficResetDay ?? 1)}
-                                        </Text>
-                                    </Flex>
-                                ) : (
-                                    <Box />
-                                )}
+                                <Flex align="center" gap={4}>
+                                    <PiArrowsCounterClockwise className={classes.icon} size={14} />
+                                    <Text
+                                        c="dimmed"
+                                        className={clsx(classes.slot, classes.slotReset)}
+                                        size="sm"
+                                    >
+                                        {node.isTrafficTrackingActive
+                                            ? getNodeResetDaysUtil(node.trafficResetDay ?? 1)
+                                            : '—'}
+                                    </Text>
+                                </Flex>
 
-                                {isOnline && (
-                                    <Flex align="center" gap={4}>
-                                        <XrayLogo size={14} />
-                                        <Text
-                                            c={isOnline ? 'teal' : 'red'}
-                                            fw={isOnline ? 600 : 500}
-                                            size="sm"
-                                            truncate
-                                        >
-                                            {getXrayUptimeUtil(node.xrayUptime)}
-                                        </Text>
-                                    </Flex>
-                                )}
+                                <Flex align="center" gap={4}>
+                                    <XrayLogo size={14} />
+                                    <Text
+                                        c={isOnline ? 'teal' : 'dimmed'}
+                                        className={clsx(classes.slot, classes.slotUptime)}
+                                        fw={isOnline ? 600 : 500}
+                                        size="sm"
+                                    >
+                                        {isOnline ? getXrayUptimeUtil(node.xrayUptime) : '—'}
+                                    </Text>
+                                </Flex>
                             </Flex>
                         </div>
                     </div>
 
                     <Flex align="center" className={classes.metricsLine} gap="md" mt={8}>
-                        <Flex align="center" gap={4} style={{ flexShrink: 0 }}>
-                            <PiMemoryDuotone className={classes.icon} size={14} />
-                            <Text c={ramColor} ff="monospace" size="xs">
-                                {ramPercentage !== null ? `${ramPercentage}%` : '—'}
-                            </Text>
-                        </Flex>
+                        <Tooltip label={memoryLabel} multiline radius="md" w={250}>
+                            <Flex align="center" gap={4} style={{ flexShrink: 0 }}>
+                                <PiMemoryDuotone className={classes.icon} size={14} />
+                                <Text
+                                    c={ramColor}
+                                    className={clsx(classes.slot, classes.slotPercent)}
+                                    ff="monospace"
+                                    size="xs"
+                                >
+                                    {ramPercentage !== null ? `${ramPercentage}%` : '—'}
+                                </Text>
+                            </Flex>
+                        </Tooltip>
                         <Tooltip label={loadAverageLabel} multiline radius="md" w={250}>
                             <Flex align="center" gap={4}>
                                 <PiCpuDuotone className={classes.icon} size={12} />
@@ -464,13 +536,23 @@ export const NodeCardWidget = memo((props: IProps) => {
                         </Tooltip>
                         <Flex align="center" gap={4}>
                             <PiArrowDownDuotone color="var(--mantine-color-teal-5)" size={12} />
-                            <Text c="dimmed" ff="monospace" size="xs">
+                            <Text
+                                c="dimmed"
+                                className={clsx(classes.slot, classes.slotSpeed)}
+                                ff="monospace"
+                                size="xs"
+                            >
                                 {rxSpeed ?? '—'}
                             </Text>
                         </Flex>
                         <Flex align="center" gap={4}>
                             <PiArrowUpDuotone color="var(--mantine-color-cyan-5)" size={12} />
-                            <Text c="dimmed" ff="monospace" size="xs">
+                            <Text
+                                c="dimmed"
+                                className={clsx(classes.slot, classes.slotSpeed)}
+                                ff="monospace"
+                                size="xs"
+                            >
                                 {txSpeed ?? '—'}
                             </Text>
                         </Flex>
@@ -478,27 +560,37 @@ export const NodeCardWidget = memo((props: IProps) => {
                             <NodeChannelLimit
                                 ceilingBytesPerSec={channelUsage.ceilingBytesPerSec}
                                 compact
+                                gaugeClassName={classes.channelGauge}
                                 rxBytesPerSec={channelUsage.rxBytesPerSec}
                                 txBytesPerSec={channelUsage.txBytesPerSec}
                             />
                         )}
-                        {problemBalancerCount === 1 && <NodeBalancerIcons nodeUuid={node.uuid} />}
-                        <Flex align="center" gap="md" ml="auto">
+                        <Flex align="center" className={classes.versionGroup} gap="md" ml="auto">
                             <Flex align="center" gap={4}>
                                 <XrayLogo color="var(--mantine-color-dimmed)" size={12} />
-                                <Text c="dimmed" ff="monospace" size="xs">
+                                <Text
+                                    c="dimmed"
+                                    className={clsx(classes.slot, classes.slotVersion)}
+                                    ff="monospace"
+                                    size="xs"
+                                >
                                     {node.versions ? node.versions.xray : '—'}
                                 </Text>
                             </Flex>
                             <Flex align="center" gap={4}>
                                 <Logo color="var(--mantine-color-dimmed)" size={12} />
-                                <Text c="dimmed" ff="monospace" size="xs">
+                                <Text
+                                    c="dimmed"
+                                    className={clsx(classes.slot, classes.slotNodeVersion)}
+                                    ff="monospace"
+                                    size="xs"
+                                >
                                     {node.versions ? node.versions.node : '—'}
                                 </Text>
                             </Flex>
                         </Flex>
                     </Flex>
-                    {problemBalancerCount > 1 && (
+                    {problemBalancerCount > 0 && (
                         <Flex mt={8}>
                             <NodeBalancerIcons nodeUuid={node.uuid} />
                         </Flex>
@@ -508,7 +600,7 @@ export const NodeCardWidget = memo((props: IProps) => {
 
             {isMobile && (
                 <Box className={classes.mobileCard}>
-                    <Flex align="center" gap="xs" wrap="nowrap">
+                    <Flex align="center" className={classes.mobileHeader} gap={6} wrap="nowrap">
                         {isConfigMissing && (
                             <Badge
                                 color="red"
@@ -525,9 +617,9 @@ export const NodeCardWidget = memo((props: IProps) => {
                         {!isConfigMissing && (
                             <Tooltip label={usersOnlineExact}>
                                 <Badge
+                                    className={classes.usersBadge}
                                     color={usersOnline > 0 ? 'teal' : 'gray'}
                                     leftSection={<PiUsersDuotone size={14} />}
-                                    miw="6ch"
                                     size="md"
                                     variant="outline"
                                 >
@@ -545,9 +637,8 @@ export const NodeCardWidget = memo((props: IProps) => {
                         >
                             {node.address}
                         </Text>
-
                         {node.provider && (
-                            <Box className={classes.mobileProvider} ml="auto">
+                            <Box className={classes.mobileProvider}>
                                 <NodeProviderBadge
                                     compact
                                     faviconLink={node.provider.faviconLink}
@@ -557,7 +648,7 @@ export const NodeCardWidget = memo((props: IProps) => {
                         )}
                     </Flex>
 
-                    <Flex align="center" gap="xs">
+                    <Flex align="center" className={classes.mobileIdentityRow} gap="xs">
                         {node.countryCode && node.countryCode !== 'XX' && (
                             <ReactCountryFlag
                                 countryCode={node.countryCode}
@@ -568,31 +659,42 @@ export const NodeCardWidget = memo((props: IProps) => {
                             />
                         )}
                         <Tooltip label={node.name} openDelay={400}>
-                            <Text className={classes.nodeName} fw={600} size="sm">
+                            <Text
+                                className={clsx(classes.nodeName, classes.nameContainer)}
+                                fw={600}
+                                size="sm"
+                            >
                                 {node.name}
                             </Text>
                         </Tooltip>
-                        {problemBalancerCount === 1 && (
-                            <Box ml="auto">
-                                <NodeBalancerIcons nodeUuid={node.uuid} />
-                            </Box>
-                        )}
                     </Flex>
 
-                    {problemBalancerCount > 1 && (
-                        <NodeBalancerIcons nodeUuid={node.uuid} />
-                    )}
-
-                    <Flex align="center" gap="sm" wrap="nowrap">
+                    <Flex
+                        align="center"
+                        className={classes.mobileSpeedRow}
+                        gap="sm"
+                        justify="space-between"
+                        wrap="nowrap"
+                    >
                         <Flex align="center" gap={4}>
                             <PiArrowUpDuotone color="var(--mantine-color-cyan-5)" size={10} />
-                            <Text c="dimmed" ff="monospace" size="xs">
+                            <Text
+                                c="dimmed"
+                                className={clsx(classes.slot, classes.slotSpeed)}
+                                ff="monospace"
+                                size="xs"
+                            >
                                 {txSpeed ?? '—'}
                             </Text>
                         </Flex>
                         <Flex align="center" gap={4}>
                             <PiArrowDownDuotone color="var(--mantine-color-teal-5)" size={10} />
-                            <Text c="dimmed" ff="monospace" size="xs">
+                            <Text
+                                c="dimmed"
+                                className={clsx(classes.slot, classes.slotSpeed)}
+                                ff="monospace"
+                                size="xs"
+                            >
                                 {rxSpeed ?? '—'}
                             </Text>
                         </Flex>
@@ -606,32 +708,62 @@ export const NodeCardWidget = memo((props: IProps) => {
                         )}
                     </Flex>
 
-                    <Flex align="center" gap="sm" wrap="wrap">
-                        <Flex align="center" gap={4}>
-                            <PiMemoryDuotone className={classes.icon} size={12} />
-                            <Text c={ramColor} ff="monospace" size="xs">
-                                {ramPercentage !== null ? `${ramPercentage}%` : '—'}
-                            </Text>
-                        </Flex>
+                    <Flex
+                        align="center"
+                        className={classes.mobileMetricsRow}
+                        gap="sm"
+                        wrap="nowrap"
+                    >
+                        <Tooltip label={memoryLabel} multiline radius="md" w={250}>
+                            <Flex align="center" gap={4}>
+                                <PiMemoryDuotone className={classes.icon} size={12} />
+                                <Text
+                                    c={ramColor}
+                                    className={clsx(classes.slot, classes.slotPercent)}
+                                    ff="monospace"
+                                    size="xs"
+                                >
+                                    {ramPercentage !== null ? `${ramPercentage}%` : '—'}
+                                </Text>
+                            </Flex>
+                        </Tooltip>
                         <Tooltip label={loadAverageLabel} multiline radius="md" w={250}>
                             <Flex align="center" gap={4}>
                                 <PiCpuDuotone className={classes.icon} size={12} />
                                 {loadAverageValue}
                             </Flex>
                         </Tooltip>
-                        <Flex align="center" gap={4} ml="auto">
-                            <XrayLogo color="var(--mantine-color-dimmed)" size={12} />
-                            <Text c="dimmed" ff="monospace" size="xs">
-                                {node.versions ? node.versions.xray : '—'}
-                            </Text>
-                        </Flex>
-                        <Flex align="center" gap={4}>
-                            <Logo color="var(--mantine-color-dimmed)" size={12} />
-                            <Text c="dimmed" ff="monospace" size="xs">
-                                {node.versions ? node.versions.node : '—'}
-                            </Text>
+                        <Flex align="center" className={classes.versionGroup} gap="sm" ml="auto">
+                            <Flex align="center" gap={4}>
+                                <span className={classes.versionIcon}>
+                                    <XrayLogo color="var(--mantine-color-dimmed)" size={12} />
+                                </span>
+                                <Text
+                                    c="dimmed"
+                                    className={clsx(classes.slot, classes.slotVersion)}
+                                    ff="monospace"
+                                    size="xs"
+                                >
+                                    {node.versions ? node.versions.xray : '—'}
+                                </Text>
+                            </Flex>
+                            <Flex align="center" gap={4}>
+                                <span className={classes.versionIcon}>
+                                    <Logo color="var(--mantine-color-dimmed)" size={12} />
+                                </span>
+                                <Text
+                                    c="dimmed"
+                                    className={clsx(classes.slot, classes.slotNodeVersion)}
+                                    ff="monospace"
+                                    size="xs"
+                                >
+                                    {node.versions ? node.versions.node : '—'}
+                                </Text>
+                            </Flex>
                         </Flex>
                     </Flex>
+
+                    {problemBalancerCount > 0 && <NodeBalancerIcons nodeUuid={node.uuid} />}
                 </Box>
             )}
         </Box>
