@@ -35,7 +35,6 @@ import { NodeStatusBadgeWidget } from '../node-status-badge'
 import { IProps } from './interfaces'
 import { isBalancerLiveOk, livePercent } from './node-balancer-health'
 import { NodeBalancerIcons, useProblemBalancers } from './node-balancer-icons'
-import { mockUsersOnline } from './nodes-ux-mock'
 import classes from './NodeCard.module.css'
 import { useDashboardBalancers } from './use-dashboard-balancers'
 
@@ -236,7 +235,7 @@ export const NodeCardWidget = memo((props: IProps) => {
         })
     }
 
-    const usersOnline = mockUsersOnline(node.name, node.usersOnline ?? 0)
+    const usersOnline = node.usersOnline ?? 0
     const usersOnlineLabel = formatCompactCount(usersOnline, {
         million: i18n.language.startsWith('ru') ? 'М' : 'M',
         thousand: i18n.language.startsWith('ru') ? 'К' : 'K'
