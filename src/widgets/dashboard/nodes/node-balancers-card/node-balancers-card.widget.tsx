@@ -12,6 +12,9 @@ import { useGetNodesBalancers } from '@shared/api/hooks'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { SectionCard } from '@shared/ui/section-card'
 
+import { healthColor, livePercent } from '../node-card/node-balancer-health'
+import classes from './NodeBalancersCard.module.css'
+
 const STATUS_COLOR: Record<TNodesBalancerMemberStatus, string> = {
     IN: 'teal',
     RANK: 'blue',
@@ -48,12 +51,14 @@ const BalancerBlock = memo(({ balancer }: { balancer: TNodesBalancer }) => {
                     <Text fw={600} size="sm">
                         {balancer.tag}
                     </Text>
-                    <Badge color={balancer.empty ? 'red' : 'teal'} size="sm" variant="light">
+                    <Badge
+                        color={balancer.empty ? 'red' : healthColor(livePercent(balancer.members))}
+                        size="sm"
+                        variant="light"
+                    >
                         {balancer.empty
                             ? t('node-balancers-card.empty-pool')
-                            : t('node-balancers-card.selected-count', {
-                                  count: balancer.selected.length
-                              })}
+                            : `${balancer.members.filter((member) => member.alive === true).length}/${balancer.members.length}`}
                     </Badge>
                     {balancer.maxRtt && (
                         <Badge color="gray" size="sm" variant="outline">
@@ -81,44 +86,64 @@ const BalancerBlock = memo(({ balancer }: { balancer: TNodesBalancer }) => {
                         {t('node-balancers-card.selected')}: {balancer.selected.join(', ')}
                     </Text>
                 )}
-                <Table highlightOnHover horizontalSpacing="xs" verticalSpacing={6}>
-                    <Table.Thead>
-                        <Table.Tr>
-                            <Table.Th>{t('node-balancers-card.tag')}</Table.Th>
-                            <Table.Th>{t('node-balancers-card.status')}</Table.Th>
-                            <Table.Th>{t('node-balancers-card.delay')}</Table.Th>
-                            <Table.Th>{t('node-balancers-card.cost')}</Table.Th>
-                            <Table.Th>{t('node-balancers-card.stdev')}</Table.Th>
-                        </Table.Tr>
-                    </Table.Thead>
-                    <Table.Tbody>
-                        {balancer.members.map((member) => (
-                            <Table.Tr key={member.tag}>
-                                <Table.Td>
-                                    <Text size="sm">{member.tag}</Text>
-                                </Table.Td>
-                                <Table.Td>
-                                    <Badge
-                                        color={STATUS_COLOR[member.status]}
-                                        size="sm"
-                                        variant="light"
-                                    >
-                                        {member.status}
-                                    </Badge>
-                                </Table.Td>
-                                <Table.Td>
-                                    <Text size="sm">{formatDelay(member.delayMs)}</Text>
-                                </Table.Td>
-                                <Table.Td>
-                                    <Text size="sm">{member.cost}</Text>
-                                </Table.Td>
-                                <Table.Td>
-                                    <Text size="sm">{formatStdev(member)}</Text>
-                                </Table.Td>
+                <div className={classes.tableWrap}>
+                    <Table className={classes.table} highlightOnHover>
+                        <Table.Thead>
+                            <Table.Tr>
+                                <Table.Th className={classes.tagCol}>
+                                    {t('node-balancers-card.tag')}
+                                </Table.Th>
+                                <Table.Th className={classes.statusCol}>
+                                    {t('node-balancers-card.status')}
+                                </Table.Th>
+                                <Table.Th className={classes.delayCol}>
+                                    {t('node-balancers-card.delay')}
+                                </Table.Th>
+                                <Table.Th className={classes.costCol}>
+                                    {t('node-balancers-card.cost')}
+                                </Table.Th>
+                                <Table.Th className={classes.stdevCol}>
+                                    {t('node-balancers-card.stdev')}
+                                </Table.Th>
                             </Table.Tr>
-                        ))}
-                    </Table.Tbody>
-                </Table>
+                        </Table.Thead>
+                        <Table.Tbody>
+                            {balancer.members.map((member) => (
+                                <Table.Tr key={member.tag}>
+                                    <Table.Td>
+                                        <Text className={classes.tagText} size="xs">
+                                            {member.tag}
+                                        </Text>
+                                    </Table.Td>
+                                    <Table.Td>
+                                        <Badge
+                                            color={STATUS_COLOR[member.status]}
+                                            size="xs"
+                                            variant="light"
+                                        >
+                                            {member.status}
+                                        </Badge>
+                                    </Table.Td>
+                                    <Table.Td>
+                                        <Text className={classes.nowrap} size="xs">
+                                            {formatDelay(member.delayMs)}
+                                        </Text>
+                                    </Table.Td>
+                                    <Table.Td>
+                                        <Text className={classes.nowrap} size="xs">
+                                            {member.cost}
+                                        </Text>
+                                    </Table.Td>
+                                    <Table.Td>
+                                        <Text className={classes.nowrap} size="xs">
+                                            {formatStdev(member)}
+                                        </Text>
+                                    </Table.Td>
+                                </Table.Tr>
+                            ))}
+                        </Table.Tbody>
+                    </Table>
+                </div>
             </Accordion.Panel>
         </Accordion.Item>
     )
