@@ -1010,7 +1010,8 @@
     "load-failed": "Could not load balancer state",
     "no-data": "No balancer data for this node",
     "unavailable": "Balancer state is unavailable",
-    "no-balancers": "This node has no balancers"
+    "no-balancers": "This node has no balancers",
+    "dashboard-icon": "{{tag}}: {{alive}} of {{total}} alive ({{percent}}%)"
   },
   "node-stats": {
     "card": {

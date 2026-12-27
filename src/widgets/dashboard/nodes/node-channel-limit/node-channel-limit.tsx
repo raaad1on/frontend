@@ -17,9 +17,9 @@ export function NodeChannelLimit(props: IProps) {
     const { t } = useTranslation()
     const { percent } = channelUtilization(rxBytesPerSec, txBytesPerSec, ceilingBytesPerSec)
     const color = channelColor(percent)
-    const ceiling = prettySiRealtimeBytesUtil(ceilingBytesPerSec, true, true)
     const rx = prettySiRealtimeBytesUtil(rxBytesPerSec, true, true)
     const tx = prettySiRealtimeBytesUtil(txBytesPerSec, true, true)
+    const ceiling = prettySiRealtimeBytesUtil(ceilingBytesPerSec, true, true)
 
     if (compact) {
         return (
@@ -27,7 +27,7 @@ export function NodeChannelLimit(props: IProps) {
                 <PiGaugeDuotone color={`var(--mantine-color-${color}-5)`} size={12} />
                 <Progress color={color} radius="xl" size="xs" value={percent} w={42} />
                 <Text c={color} ff="monospace" size="xs">
-                    {percent}% · {ceiling}
+                    {percent}%
                 </Text>
             </Flex>
         )

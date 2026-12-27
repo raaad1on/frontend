@@ -1,5 +1,7 @@
 .nodeRow {
     position: relative;
+    container-type: inline-size;
+    container-name: nodecard;
     background: linear-gradient(
         135deg,
         var(--mantine-color-dark-6) 0%,
@@ -69,9 +71,91 @@
 
 .desktopGrid {
     display: grid;
-    grid-template-columns: minmax(0, 5.5fr) minmax(0, 2.5fr) minmax(0, 2fr) minmax(0, 2fr);
-    gap: var(--mantine-spacing-md);
+    grid-template-columns:
+        minmax(14rem, 1.45fr)
+        minmax(8.25rem, 0.7fr)
+        minmax(9.25rem, 0.8fr)
+        max-content;
+    gap: 8px 14px;
     align-items: center;
+}
+
+.desktopIdentity {
+    min-width: 0;
+}
+
+.desktopAddress {
+    min-width: 0;
+}
+
+.desktopTraffic {
+    min-width: 0;
+}
+
+.desktopMeta {
+    min-width: 0;
+}
+
+.metricsLine {
+    flex-wrap: wrap;
+    row-gap: 6px;
+}
+
+.providerBadge {
+    flex-shrink: 0;
+    cursor: default;
+}
+
+.providerLabel {
+    display: inline;
+    max-width: 14ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mobileCard {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.mobileProvider {
+    flex-shrink: 0;
+}
+
+@container nodecard (max-width: 68rem) {
+    .desktopGrid {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            'identity address'
+            'traffic meta';
+    }
+
+    .desktopIdentity {
+        grid-area: identity;
+    }
+
+    .desktopAddress {
+        grid-area: address;
+        justify-self: end;
+    }
+
+    .desktopTraffic {
+        grid-area: traffic;
+        max-width: 18rem;
+    }
+
+    .desktopMeta {
+        grid-area: meta;
+        justify-self: end;
+        align-self: center;
+        min-width: 6.5rem;
+    }
+
+    .desktopGrid .providerLabel {
+        display: none;
+    }
 }
 
 .mobileLayout {
@@ -80,7 +164,7 @@
 
 .nameContainer {
     min-width: 0;
-    flex: 1;
+    flex: 0 1 auto;
 }
 
 .nodeName {
@@ -152,7 +236,7 @@
     }
 
     .nodeRow {
-        padding: 10px 36px 10px 10px;
+        padding: 8px 40px 8px 10px;
         margin-bottom: 6px;
     }
 
@@ -167,17 +251,17 @@
     }
 
     .nodeName {
-        max-width: calc(100vw - 180px);
+        max-width: 100%;
     }
 
     .addressText {
-        max-width: calc(100vw - 80px);
+        max-width: calc(100vw - 168px);
     }
 }
 
 @media (max-width: 480px) {
     .nodeRow {
-        padding: 10px 36px 10px 10px;
+        padding: 8px 40px 8px 10px;
         margin-bottom: 6px;
     }
 
@@ -188,11 +272,11 @@
 
     .nodeName {
         font-size: 0.9rem;
-        max-width: calc(100vw - 160px);
+        max-width: 100%;
     }
 
     .addressText {
         font-size: 0.8rem;
-        max-width: calc(100vw - 60px);
+        max-width: calc(100vw - 156px);
     }
 }

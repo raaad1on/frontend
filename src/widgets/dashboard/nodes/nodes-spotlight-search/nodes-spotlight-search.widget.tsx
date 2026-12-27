@@ -7,6 +7,7 @@ import { PiUsersDuotone } from 'react-icons/pi'
 import { TbServer, TbServer2 } from 'react-icons/tb'
 
 import { showModal } from '@shared/_modals/show-modal'
+import { formatCompactCount } from '@shared/utils/misc'
 import { EmptyPageLayout } from '@shared/ui/layouts/empty-page'
 
 import { NodeStatusBadgeWidget } from '../node-status-badge'
@@ -16,7 +17,7 @@ interface IProps {
 }
 
 export const NodesSpotlightSearchWidget = ({ nodes }: IProps) => {
-    const { t } = useTranslation()
+    const { i18n, t } = useTranslation()
 
     const handleViewNode = (value: null | string) => {
         if (!value) {
@@ -57,7 +58,10 @@ export const NodesSpotlightSearchWidget = ({ nodes }: IProps) => {
                             size="lg"
                             variant="outline"
                         >
-                            {node.usersOnline}
+                            {formatCompactCount(node.usersOnline, {
+                                million: i18n.language.startsWith('ru') ? 'М' : 'M',
+                                thousand: i18n.language.startsWith('ru') ? 'К' : 'K'
+                            })}
                         </Badge>
                     </Group>
                 ),

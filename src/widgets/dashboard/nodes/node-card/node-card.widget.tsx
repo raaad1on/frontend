@@ -17,7 +17,7 @@ import {
     PiMemoryDuotone,
     PiUsersDuotone
 } from 'react-icons/pi'
-import { TbAlertCircle, TbPackage, TbPlugConnected } from 'react-icons/tb'
+import { TbAlertCircle } from 'react-icons/tb'
 
 import { Logo } from '@shared/ui/logo'
 import { XrayLogo } from '@shared/ui/logos'
@@ -27,13 +27,16 @@ import {
     effectiveChannelLimitBits,
     readChannelLimitBits
 } from '@shared/utils/channel-limit/channel-limit'
-import { faviconResolver } from '@shared/utils/misc'
+import { faviconResolver, formatCompactCount, formatInt } from '@shared/utils/misc'
 import { getNodeResetDaysUtil, getXrayUptimeUtil } from '@shared/utils/time-utils'
 
 import { NodeChannelLimit } from '../node-channel-limit/node-channel-limit'
 import { NodeStatusBadgeWidget } from '../node-status-badge'
 import { IProps } from './interfaces'
+import { isBalancerLiveOk, livePercent } from './node-balancer-health'
+import { NodeBalancerIcons, useProblemBalancers } from './node-balancer-icons'
 import classes from './NodeCard.module.css'
+import { useDashboardBalancers } from './use-dashboard-balancers'
 
 const getNodeColors = (node: IProps['node']) => {
     if (node.isDisabled) {
@@ -71,20 +74,58 @@ const getProgressColor = (percentage: number, fallback: boolean) => {
     return 'teal.6'
 }
 
+function NodeProviderBadge(props: { compact?: boolean; faviconLink?: null | string; name: string }) {
+    const { compact = false, faviconLink, name } = props
+
+    return (
+        <Tooltip events={{ focus: true, hover: true, touch: true }} label={name} withArrow>
+            <Badge
+                aria-label={name}
+                className={classes.providerBadge}
+                color="gray"
+                leftSection={
+                    <Avatar
+                        alt={name}
+                        color="initials"
+                        imageProps={{
+                            decoding: 'async',
+                            loading: 'lazy'
+                        }}
+                        name={name}
+                        onLoad={(event) => {
+                            const img = event.target as HTMLImageElement
+                            if (img.naturalWidth <= 16 && img.naturalHeight <= 16) {
+                                img.src = ''
+                            }
+                        }}
+                        radius="sm"
+                        size={16}
+                        src={faviconResolver(faviconLink ?? null)}
+                    />
+                }
+                size={compact ? 'md' : 'lg'}
+                variant="light"
+            >
+                {!compact && <span className={classes.providerLabel}>{name}</span>}
+            </Badge>
+        </Tooltip>
+    )
+}
+
 export const NodeCardWidget = memo((props: IProps) => {
-    const { t } = useTranslation()
+    const { i18n, t } = useTranslation()
     const {
         handleViewNode,
         node,
         index,
         isDragOverlay = false,
         isMobile,
-        disableReordering = false,
-        integrationsNames,
-        pluginsName
+        disableReordering = false
     } = props
 
     const clipboard = useClipboard({ timeout: 500 })
+    const { data: balancersSnapshot } = useDashboardBalancers()
+    const problemBalancerCount = useProblemBalancers(node.uuid).length
 
     const sortable = useSortable({
         id: node.uuid,
@@ -139,8 +180,8 @@ export const NodeCardWidget = memo((props: IProps) => {
             const ramPercentage = Math.round((memoryUsed / memoryTotal) * 100)
 
             let ramColor = 'teal'
-            if (ramPercentage > 90) ramColor = 'red'
             if (ramPercentage > 70) ramColor = 'yellow'
+            if (ramPercentage > 90) ramColor = 'red'
 
             if (!node.system.stats.interface)
                 return {
@@ -173,6 +214,17 @@ export const NodeCardWidget = memo((props: IProps) => {
             }
         }, [node])
 
+    const hasIssue = useMemo(() => {
+        if (node.isDisabled || !node.isConnected) return true
+        if (channelUsage && Math.max(channelUsage.rxBytesPerSec, channelUsage.txBytesPerSec) / channelUsage.ceilingBytesPerSec > 0.8) {
+            return true
+        }
+        if (loadAvg && loadAvg[0] / cpus > 0.7) return true
+        const snapshot = balancersSnapshot?.nodes.find((item) => item.nodeUuid === node.uuid)
+        if (!snapshot?.ok) return false
+        return snapshot.balancers.some((balancer) => !isBalancerLiveOk(livePercent(balancer.members)))
+    }, [balancersSnapshot?.nodes, channelUsage, cpus, loadAvg, node.isConnected, node.isDisabled, node.uuid])
+
     const handleCopy = (e: React.MouseEvent) => {
         e.stopPropagation()
         clipboard.copy(node.address)
@@ -183,12 +235,61 @@ export const NodeCardWidget = memo((props: IProps) => {
         })
     }
 
-    const getLoadColor = (load: number, cpus: number) => {
-        const ratio = load / cpus
+    const usersOnline = node.usersOnline ?? 0
+    const usersOnlineLabel = formatCompactCount(usersOnline, {
+        million: i18n.language.startsWith('ru') ? 'М' : 'M',
+        thousand: i18n.language.startsWith('ru') ? 'К' : 'K'
+    })
+    const usersOnlineExact = formatInt(usersOnline) ?? String(usersOnline)
+
+    const coreCount = Math.max(cpus, 1)
+    const loadPercent = (load: number) => Math.round((load / coreCount) * 100)
+
+    const getLoadColor = (load: number) => {
+        const ratio = load / coreCount
         if (ratio > 1) return 'red'
         if (ratio > 0.7) return 'yellow'
         return 'dimmed'
     }
+
+    const loadAverageLabel = loadAvg ? (
+        <Stack gap={0}>
+            <Text fw={600} size="xs">
+                {`Load Average (${coreCount} ${coreCount === 1 ? 'core' : 'cores'})`}
+            </Text>
+            {(['1 min', '5 min', '15 min'] as const).map((window, index) => (
+                <Text key={window} size="xs">
+                    {`${window}: ${loadAvg[index].toFixed(2)} / ${coreCount} (${loadPercent(loadAvg[index])}%)`}
+                </Text>
+            ))}
+            <Text c="dimmed" mt={4} size="xs">
+                {'0–70% normal · 70–100% high · >100% overloaded'}
+            </Text>
+        </Stack>
+    ) : (
+        'No data'
+    )
+
+    const loadAverageValue = loadAvg ? (
+        <Text ff="monospace" size="xs">
+            {loadAvg.map((load, i) => (
+                <Text
+                    c={getLoadColor(load)}
+                    component="span"
+                    ff="monospace"
+                    key={i}
+                    size="xs"
+                >
+                    {i > 0 && ' '}
+                    {`${loadPercent(load)}%`}
+                </Text>
+            ))}
+        </Text>
+    ) : (
+        <Text c="dimmed" ff="monospace" size="xs">
+            {'—'}
+        </Text>
+    )
 
     return (
         <Box
@@ -205,7 +306,7 @@ export const NodeCardWidget = memo((props: IProps) => {
                     ${backgroundColor} 0%,
                     var(--mantine-color-dark-7) 100%
                 )`,
-                borderColor,
+                borderColor: hasIssue ? 'rgba(251, 146, 60, 0.7)' : borderColor,
                 boxShadow
             }}
         >
@@ -223,7 +324,7 @@ export const NodeCardWidget = memo((props: IProps) => {
             {!isMobile && (
                 <>
                     <div className={classes.desktopGrid}>
-                        <div>
+                        <div className={classes.desktopIdentity}>
                             <Flex align="center" gap="sm">
                                 {isConfigMissing ? (
                                     <Badge
@@ -237,15 +338,17 @@ export const NodeCardWidget = memo((props: IProps) => {
                                 ) : (
                                     <>
                                         <NodeStatusBadgeWidget node={node} withText={false} />
-                                        <Badge
-                                            color={node.usersOnline! > 0 ? 'teal' : 'gray'}
-                                            leftSection={<PiUsersDuotone size={14} />}
-                                            miw="7ch"
-                                            size="lg"
-                                            variant="outline"
-                                        >
-                                            {node.usersOnline}
-                                        </Badge>
+                                        <Tooltip label={usersOnlineExact}>
+                                            <Badge
+                                                color={usersOnline > 0 ? 'teal' : 'gray'}
+                                                leftSection={<PiUsersDuotone size={14} />}
+                                                miw="7ch"
+                                                size="lg"
+                                                variant="outline"
+                                            >
+                                                {usersOnlineLabel}
+                                            </Badge>
+                                        </Tooltip>
                                     </>
                                 )}
 
@@ -259,56 +362,23 @@ export const NodeCardWidget = memo((props: IProps) => {
                                             }}
                                         />
                                     )}
-                                    <Text className={classes.nodeName} fw={600} size="md">
-                                        {node.name}
-                                    </Text>
+                                    <Tooltip label={node.name} openDelay={400}>
+                                        <Text className={classes.nodeName} fw={600} size="md">
+                                            {node.name}
+                                        </Text>
+                                    </Tooltip>
                                 </Flex>
 
-                                <Flex align="center" gap="xs">
-                                    {node.provider && (
-                                        <Badge
-                                            color="gray"
-                                            leftSection={
-                                                <Avatar
-                                                    alt={node.provider.name}
-                                                    color="initials"
-                                                    imageProps={{
-                                                        decoding: 'async',
-                                                        loading: 'lazy'
-                                                    }}
-                                                    name={node.provider.name}
-                                                    onLoad={(event) => {
-                                                        const img = event.target as HTMLImageElement
-                                                        if (
-                                                            img.naturalWidth <= 16 &&
-                                                            img.naturalHeight <= 16
-                                                        ) {
-                                                            img.src = ''
-                                                        }
-                                                    }}
-                                                    radius="sm"
-                                                    size={16}
-                                                    src={faviconResolver(node.provider.faviconLink)}
-                                                />
-                                            }
-                                            size="lg"
-                                            style={{
-                                                maxWidth: '20ch',
-                                                overflow: 'hidden',
-                                                textOverflow: 'ellipsis',
-                                                whiteSpace: 'nowrap',
-                                                cursor: 'pointer'
-                                            }}
-                                            variant="light"
-                                        >
-                                            {node.provider.name}
-                                        </Badge>
-                                    )}
-                                </Flex>
+                                {node.provider && (
+                                    <NodeProviderBadge
+                                        faviconLink={node.provider.faviconLink}
+                                        name={node.provider.name}
+                                    />
+                                )}
                             </Flex>
                         </div>
 
-                        <div>
+                        <div className={classes.desktopAddress}>
                             <Flex align="center" gap="xs">
                                 <PiGlobeSimple className={classes.icon} size={14} />
                                 <Text
@@ -316,36 +386,37 @@ export const NodeCardWidget = memo((props: IProps) => {
                                     className={classes.addressText}
                                     onClick={handleCopy}
                                     size="sm"
+                                    title={node.address}
                                 >
                                     {node.address}
                                 </Text>
                             </Flex>
                         </div>
 
-                        <div>
+                        <div className={classes.desktopTraffic}>
                             <Box>
                                 <Flex direction="column" gap={4}>
-                                    <Flex align="center" justify="space-between">
-                                        <Text c="dimmed" ff="monospace" fw={600} size="sm" truncate>
+                                    <Flex align="center" gap="sm" justify="space-between">
+                                        <Text c="dimmed" ff="monospace" fw={600} size="sm">
                                             {prettyUsedData}
                                         </Text>
-                                        <Text c="dimmed" size="xs" truncate>
+                                        <Text c="dimmed" size="xs">
                                             {maxData}
                                         </Text>
                                     </Flex>
-                                    <Progress
-                                        color={
-                                            node.isTrafficTrackingActive ? progressColor : 'teal'
-                                        }
-                                        radius="sm"
-                                        size="sm"
-                                        value={node.isTrafficTrackingActive ? percentage : 100}
-                                    />
+                                    {node.isTrafficTrackingActive && (
+                                        <Progress
+                                            color={progressColor}
+                                            radius="sm"
+                                            size="sm"
+                                            value={percentage}
+                                        />
+                                    )}
                                 </Flex>
                             </Box>
                         </div>
 
-                        <div>
+                        <div className={classes.desktopMeta}>
                             <Flex align="center" gap="xs" justify="space-between">
                                 {node.isTrafficTrackingActive ? (
                                     <Flex align="center" gap={4}>
@@ -378,70 +449,17 @@ export const NodeCardWidget = memo((props: IProps) => {
                         </div>
                     </div>
 
-                    <Flex align="center" gap="md" mt={8}>
-                        <Flex align="center" gap={6} style={{ flex: 1, maxWidth: 200 }}>
+                    <Flex align="center" className={classes.metricsLine} gap="md" mt={8}>
+                        <Flex align="center" gap={4} style={{ flexShrink: 0 }}>
                             <PiMemoryDuotone className={classes.icon} size={14} />
-                            <Progress
-                                color={ramColor}
-                                radius="sm"
-                                size="xs"
-                                style={{ flex: 1 }}
-                                value={ramPercentage ?? 0}
-                            />
-                            <Text c="dimmed" ff="monospace" size="xs">
+                            <Text c={ramColor} ff="monospace" size="xs">
                                 {ramPercentage !== null ? `${ramPercentage}%` : '—'}
                             </Text>
                         </Flex>
-                        <Tooltip
-                            label={
-                                loadAvg ? (
-                                    <Stack gap={0}>
-                                        <Text fw={600} size="xs">
-                                            {`Load Average (${cpus} ${cpus === 1 ? 'core' : 'cores'})`}
-                                        </Text>
-                                        <Text size="xs">
-                                            {`1 min: ${loadAvg[0].toFixed(2)} (${Math.round((loadAvg[0] / cpus) * 100)}%)`}
-                                        </Text>
-                                        <Text size="xs">
-                                            {`5 min: ${loadAvg[1].toFixed(2)} (${Math.round((loadAvg[1] / cpus) * 100)}%)`}
-                                        </Text>
-                                        <Text size="xs">
-                                            {`15 min: ${loadAvg[2].toFixed(2)} (${Math.round((loadAvg[2] / cpus) * 100)}%)`}
-                                        </Text>
-                                        <Text c="dimmed" mt={4} size="xs">
-                                            {'0–70% normal · 70–100% high · >100% overloaded'}
-                                        </Text>
-                                    </Stack>
-                                ) : (
-                                    'No data'
-                                )
-                            }
-                            multiline
-                            radius="md"
-                            w={250}
-                        >
+                        <Tooltip label={loadAverageLabel} multiline radius="md" w={250}>
                             <Flex align="center" gap={4}>
                                 <PiCpuDuotone className={classes.icon} size={12} />
-                                {loadAvg ? (
-                                    <Text ff="monospace" size="xs">
-                                        {loadAvg.map((load, i) => (
-                                            <Text
-                                                c={getLoadColor(load, cpus)}
-                                                component="span"
-                                                ff="monospace"
-                                                key={i}
-                                                size="xs"
-                                            >
-                                                {i > 0 && ' '}
-                                                {load.toFixed(2)}
-                                            </Text>
-                                        ))}
-                                    </Text>
-                                ) : (
-                                    <Text c="dimmed" ff="monospace" size="xs">
-                                        {'—'}
-                                    </Text>
-                                )}
+                                {loadAverageValue}
                             </Flex>
                         </Tooltip>
                         <Flex align="center" gap={4}>
@@ -464,39 +482,8 @@ export const NodeCardWidget = memo((props: IProps) => {
                                 txBytesPerSec={channelUsage.txBytesPerSec}
                             />
                         )}
+                        {problemBalancerCount === 1 && <NodeBalancerIcons nodeUuid={node.uuid} />}
                         <Flex align="center" gap="md" ml="auto">
-                            {pluginsName && (
-                                <Flex align="center" gap={4} maw={150}>
-                                    <TbPackage
-                                        color="var(--mantine-color-dimmed)"
-                                        size={12}
-                                        style={{ flexShrink: 0 }}
-                                    />
-                                    <Text c="dimmed" ff="monospace" size="xs" truncate="end">
-                                        {pluginsName}
-                                    </Text>
-                                </Flex>
-                            )}
-                            {integrationsNames.length > 0 && (
-                                <Tooltip
-                                    label={integrationsNames.join(', ')}
-                                    multiline
-                                    radius="md"
-                                    w={250}
-                                >
-                                    <Flex align="center" gap={4} maw={220}>
-                                        <TbPlugConnected
-                                            color="var(--mantine-color-pink-5)"
-                                            size={12}
-                                            style={{ flexShrink: 0 }}
-                                        />
-                                        <Text c="dimmed" ff="monospace" size="xs" truncate="end">
-                                            {integrationsNames.join(', ')}
-                                        </Text>
-                                    </Flex>
-                                </Tooltip>
-                            )}
-
                             <Flex align="center" gap={4}>
                                 <XrayLogo color="var(--mantine-color-dimmed)" size={12} />
                                 <Text c="dimmed" ff="monospace" size="xs">
@@ -511,17 +498,22 @@ export const NodeCardWidget = memo((props: IProps) => {
                             </Flex>
                         </Flex>
                     </Flex>
+                    {problemBalancerCount > 1 && (
+                        <Flex mt={8}>
+                            <NodeBalancerIcons nodeUuid={node.uuid} />
+                        </Flex>
+                    )}
                 </>
             )}
 
             {isMobile && (
-                <Box>
-                    <Flex align="center" gap="sm" mb="xs">
+                <Box className={classes.mobileCard}>
+                    <Flex align="center" gap="xs" wrap="nowrap">
                         {isConfigMissing && (
                             <Badge
                                 color="red"
                                 leftSection={<TbAlertCircle size={14} />}
-                                size="lg"
+                                size="md"
                                 variant="light"
                             >
                                 DANGLING
@@ -531,179 +523,78 @@ export const NodeCardWidget = memo((props: IProps) => {
                         {!isConfigMissing && <NodeStatusBadgeWidget node={node} withText={false} />}
 
                         {!isConfigMissing && (
-                            <Badge
-                                color={node.usersOnline! > 0 ? 'teal' : 'gray'}
-                                leftSection={<PiUsersDuotone size={14} />}
-                                miw="7ch"
-                                size="lg"
-                                variant="outline"
-                            >
-                                {node.usersOnline}
-                            </Badge>
+                            <Tooltip label={usersOnlineExact}>
+                                <Badge
+                                    color={usersOnline > 0 ? 'teal' : 'gray'}
+                                    leftSection={<PiUsersDuotone size={14} />}
+                                    miw="6ch"
+                                    size="md"
+                                    variant="outline"
+                                >
+                                    {usersOnlineLabel}
+                                </Badge>
+                            </Tooltip>
                         )}
 
-                        <Flex align="center" gap="xs" style={{ flex: 1, minWidth: 0 }}>
-                            {node.countryCode && node.countryCode !== 'XX' && (
-                                <ReactCountryFlag
-                                    countryCode={node.countryCode}
-                                    style={{
-                                        fontSize: '1.5em',
-                                        borderRadius: '2px'
-                                    }}
+                        <PiGlobeSimple className={classes.icon} size={12} />
+                        <Text
+                            c="dimmed"
+                            className={classes.addressText}
+                            onClick={handleCopy}
+                            size="xs"
+                        >
+                            {node.address}
+                        </Text>
+
+                        {node.provider && (
+                            <Box className={classes.mobileProvider} ml="auto">
+                                <NodeProviderBadge
+                                    compact
+                                    faviconLink={node.provider.faviconLink}
+                                    name={node.provider.name}
                                 />
-                            )}
+                            </Box>
+                        )}
+                    </Flex>
+
+                    <Flex align="center" gap="xs">
+                        {node.countryCode && node.countryCode !== 'XX' && (
+                            <ReactCountryFlag
+                                countryCode={node.countryCode}
+                                style={{
+                                    fontSize: '1.2em',
+                                    borderRadius: '2px'
+                                }}
+                            />
+                        )}
+                        <Tooltip label={node.name} openDelay={400}>
                             <Text className={classes.nodeName} fw={600} size="sm">
                                 {node.name}
                             </Text>
-                        </Flex>
-                    </Flex>
-
-                    <Box mb="xs">
-                        <Flex align="center" gap="xs">
-                            {node.provider && (
-                                <Badge
-                                    color="gray"
-                                    leftSection={
-                                        <Avatar
-                                            alt={node.provider.name}
-                                            color="initials"
-                                            imageProps={{ decoding: 'async', loading: 'lazy' }}
-                                            name={node.provider.name}
-                                            onLoad={(event) => {
-                                                const img = event.target as HTMLImageElement
-                                                if (
-                                                    img.naturalWidth <= 16 &&
-                                                    img.naturalHeight <= 16
-                                                ) {
-                                                    img.src = ''
-                                                }
-                                            }}
-                                            radius="sm"
-                                            size={16}
-                                            src={faviconResolver(node.provider.faviconLink)}
-                                        />
-                                    }
-                                    size="lg"
-                                    variant="light"
-                                >
-                                    {node.provider.name}
-                                </Badge>
-                            )}
-
-                            {!node.provider && (
-                                <Badge
-                                    color="gray"
-                                    leftSection={
-                                        <Avatar
-                                            alt="Unknown"
-                                            color="initials"
-                                            imageProps={{ decoding: 'async', loading: 'lazy' }}
-                                            name="Unknown"
-                                            radius="sm"
-                                            size={16}
-                                        />
-                                    }
-                                    size="lg"
-                                    style={{
-                                        visibility: 'hidden'
-                                    }}
-                                    variant="light"
-                                >
-                                    Unknown
-                                </Badge>
-                            )}
-                        </Flex>
-                    </Box>
-
-                    <Box mb="xs">
-                        <Flex direction="column" gap={2}>
-                            <Flex align="center" justify="space-between">
-                                <Text c="dimmed" ff="monospace" fw={600} size="sm" truncate>
-                                    {prettyUsedData}
-                                </Text>
-                                <Text c="dimmed" size="xs">
-                                    {maxData}
-                                </Text>
-                            </Flex>
-                        </Flex>
-                    </Box>
-
-                    <Progress
-                        color={
-                            node.isTrafficTrackingActive && percentage >= 0 ? progressColor : 'teal'
-                        }
-                        radius="sm"
-                        size="xs"
-                        value={node.isTrafficTrackingActive && percentage >= 0 ? percentage : 100}
-                    />
-
-                    <Flex align="center" justify="space-between" mt="xs">
-                        {node.isTrafficTrackingActive ? (
-                            <Flex align="center" gap={4}>
-                                <PiArrowsCounterClockwise className={classes.icon} size={12} />
-                                <Text c="dimmed" size="xs">
-                                    {getNodeResetDaysUtil(node.trafficResetDay ?? 1)}
-                                </Text>
-                            </Flex>
-                        ) : (
-                            <Box />
+                        </Tooltip>
+                        {problemBalancerCount === 1 && (
+                            <Box ml="auto">
+                                <NodeBalancerIcons nodeUuid={node.uuid} />
+                            </Box>
                         )}
-
-                        <Flex align="center" gap={4}>
-                            <XrayLogo size={12} />
-                            <Text
-                                c={isOnline ? 'teal' : 'dimmed'}
-                                fw={isOnline ? 600 : 500}
-                                size="xs"
-                            >
-                                {isOnline ? getXrayUptimeUtil(node.xrayUptime) : 'offline'}
-                            </Text>
-                        </Flex>
                     </Flex>
 
-                    <Flex align="center" gap="sm" justify="space-between" mt="xs" wrap="wrap">
-                        <Flex align="center" gap={4} style={{ flexShrink: 0 }}>
-                            <PiMemoryDuotone className={classes.icon} size={12} />
-                            <Text c={ramColor} ff="monospace" size="xs">
-                                {ramPercentage !== null ? `${ramPercentage}%` : '—'}
+                    {problemBalancerCount > 1 && (
+                        <NodeBalancerIcons nodeUuid={node.uuid} />
+                    )}
+
+                    <Flex align="center" gap="sm" wrap="nowrap">
+                        <Flex align="center" gap={4}>
+                            <PiArrowUpDuotone color="var(--mantine-color-cyan-5)" size={10} />
+                            <Text c="dimmed" ff="monospace" size="xs">
+                                {txSpeed ?? '—'}
                             </Text>
                         </Flex>
-                        <Flex align="center" gap={4} style={{ flexShrink: 0 }}>
-                            <PiCpuDuotone className={classes.icon} size={12} />
-                            {loadAvg ? (
-                                <Text ff="monospace" size="xs">
-                                    {loadAvg.map((load, i) => (
-                                        <Text
-                                            c={getLoadColor(load, cpus)}
-                                            component="span"
-                                            ff="monospace"
-                                            key={i}
-                                            size="xs"
-                                        >
-                                            {i > 0 && ' '}
-                                            {load.toFixed(2)}
-                                        </Text>
-                                    ))}
-                                </Text>
-                            ) : (
-                                <Text c="dimmed" ff="monospace" size="xs">
-                                    {'—'}
-                                </Text>
-                            )}
-                        </Flex>
-                        <Flex align="center" gap="sm" style={{ flexShrink: 0 }}>
-                            <Flex align="center" gap={4}>
-                                <PiArrowUpDuotone color="var(--mantine-color-cyan-5)" size={10} />
-                                <Text c="dimmed" ff="monospace" size="xs">
-                                    {txSpeed ?? '—'}
-                                </Text>
-                            </Flex>
-                            <Flex align="center" gap={4}>
-                                <PiArrowDownDuotone color="var(--mantine-color-teal-5)" size={10} />
-                                <Text c="dimmed" ff="monospace" size="xs">
-                                    {rxSpeed ?? '—'}
-                                </Text>
-                            </Flex>
+                        <Flex align="center" gap={4}>
+                            <PiArrowDownDuotone color="var(--mantine-color-teal-5)" size={10} />
+                            <Text c="dimmed" ff="monospace" size="xs">
+                                {rxSpeed ?? '—'}
+                            </Text>
                         </Flex>
                         {channelUsage && (
                             <NodeChannelLimit
@@ -713,6 +604,33 @@ export const NodeCardWidget = memo((props: IProps) => {
                                 txBytesPerSec={channelUsage.txBytesPerSec}
                             />
                         )}
+                    </Flex>
+
+                    <Flex align="center" gap="sm" wrap="wrap">
+                        <Flex align="center" gap={4}>
+                            <PiMemoryDuotone className={classes.icon} size={12} />
+                            <Text c={ramColor} ff="monospace" size="xs">
+                                {ramPercentage !== null ? `${ramPercentage}%` : '—'}
+                            </Text>
+                        </Flex>
+                        <Tooltip label={loadAverageLabel} multiline radius="md" w={250}>
+                            <Flex align="center" gap={4}>
+                                <PiCpuDuotone className={classes.icon} size={12} />
+                                {loadAverageValue}
+                            </Flex>
+                        </Tooltip>
+                        <Flex align="center" gap={4} ml="auto">
+                            <XrayLogo color="var(--mantine-color-dimmed)" size={12} />
+                            <Text c="dimmed" ff="monospace" size="xs">
+                                {node.versions ? node.versions.xray : '—'}
+                            </Text>
+                        </Flex>
+                        <Flex align="center" gap={4}>
+                            <Logo color="var(--mantine-color-dimmed)" size={12} />
+                            <Text c="dimmed" ff="monospace" size="xs">
+                                {node.versions ? node.versions.node : '—'}
+                            </Text>
+                        </Flex>
                     </Flex>
                 </Box>
             )}
