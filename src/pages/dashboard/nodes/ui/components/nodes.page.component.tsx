@@ -1,6 +1,6 @@
 import { MultiSelectNodesFeature } from '@features/dashboard/nodes/multi-select-nodes/multi-select-nodes.feature'
 import { NodesHeaderActionButtonsFeature } from '@features/ui/dashboard/nodes/nodes-header-action-buttons'
-import { Grid, Stack } from '@mantine/core'
+import { Alert, Grid, Stack } from '@mantine/core'
 /* eslint-disable no-nested-ternary */
 import { GetNodesCommand } from '@remnawave/backend-contract'
 import { NodesDataTableWidget } from '@widgets/dashboard/nodes/nodes-datatable/nodes-datatable.widget'
@@ -88,6 +88,16 @@ export default function NodesPageComponent(props: IProps) {
             <Grid>
                 <Grid.Col span={12}>
                     <Stack>
+                        <Alert
+                            color="cyan"
+                            title={t('nodes-realtime-metrics.widget.preview-title')}
+                            variant="light"
+                        >
+                            {t('nodes-realtime-metrics.widget.preview-body')}
+                            {new URLSearchParams(window.location.search).get('uxMock') === '1'
+                                ? ' Сейчас на карточках мок: разные числа пользователей и неисправные балансиры.'
+                                : ''}
+                        </Alert>
                         <NodesRealtimeUsageMetrics isLoading={isLoading} nodes={nodes} />
 
                         <PageHeaderShared
