@@ -2,7 +2,6 @@ import NiceModal, { useModal } from '@ebay/nice-modal-react'
 import { ActionIcon, Box, FloatingWindow, Group, Text, Tooltip } from '@mantine/core'
 import { useHotkeys } from '@mantine/hooks'
 import { notifications } from '@mantine/notifications'
-import { GetNodeCommand } from '@remnawave/backend-contract'
 import { AnimatePresence } from 'motion/react'
 import { useCallback, useEffect, useEffectEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -16,6 +15,7 @@ import { sToMs } from '@shared/utils/time-utils'
 import type { ISshSnippet } from '@entities/ssh-vault'
 import { useSshVaultActions, useSshVaultStatus } from '@entities/ssh-vault'
 
+import { TNodeWithChannel } from '../../../api/contracts/nodes-channel-limit.contract'
 import {
     SavedConnectionsList,
     SavedConnectionsOverlay
@@ -52,13 +52,13 @@ import { defaultGeometry, IWindowGeometry, useWindowGeometry } from './window/us
 const SSH_TERMINAL_LOCK = 'rw-ssh-terminal'
 
 interface IProps {
-    node?: GetNodeCommand.Response['response']
+    node?: TNodeWithChannel
 }
 
 interface IWindowProps {
     geometry: IWindowGeometry
     modal: ReturnType<typeof useModal>
-    node?: GetNodeCommand.Response['response']
+    node?: TNodeWithChannel
     onGeometryChange: (geometry: IWindowGeometry) => void
 }
 
@@ -94,7 +94,7 @@ const SshTerminalWindow = (props: IWindowProps) => {
 
     const visibleSnippets = vaultStatus === 'unlocked' ? snippets : []
 
-    const openTab = (next: GetNodeCommand.Response['response']) => {
+    const openTab = (next: TNodeWithChannel) => {
         if (tabActions.openTab(next) !== 'rejected') return
 
         notifications.show({

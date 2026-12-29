@@ -17,7 +17,7 @@ import {
 } from '@mantine/core'
 import { useForm, schemaResolver } from '@mantine/form'
 import { modals } from '@mantine/modals'
-import { BulkNodesUpdateCommand, GetNodesCommand } from '@remnawave/backend-contract'
+import { BulkNodesUpdateCommand } from '@remnawave/backend-contract'
 import { motion } from 'motion/react'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -42,7 +42,9 @@ import { TagInputPill } from '@shared/ui/tag-input-pill'
 
 import { useExperimentalFeature } from '@entities/dashboard/view-preferences-store'
 
-type NodeType = GetNodesCommand.Response['response'][number]
+import { TNodeWithChannel } from '../../../../shared/api/contracts/nodes-channel-limit.contract'
+
+type NodeType = TNodeWithChannel
 
 interface IProps {
     selectedRecords: NodeType[]

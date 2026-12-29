@@ -17,7 +17,6 @@ import {
     Tooltip
 } from '@mantine/core'
 import { modals } from '@mantine/modals'
-import { GetNodeCommand, UpdateNodeCommand } from '@remnawave/backend-contract'
 import { githubDarkTheme, JsonEditor } from 'json-edit-react'
 import { memo, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -36,18 +35,19 @@ import { XrayLogo } from '@shared/ui/logos'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { SectionCard } from '@shared/ui/section-card'
 import { prettifyBytesUtil } from '@shared/utils/bytes'
-import { formatCompactCount, formatInt } from '@shared/utils/misc'
 import {
     bitsToBytesPerSec,
     effectiveChannelLimitBits,
     readChannelLimitBits
 } from '@shared/utils/channel-limit/channel-limit'
+import { formatCompactCount, formatInt } from '@shared/utils/misc'
 import { getNodeResetDaysUtil, getXrayUptimeUtil } from '@shared/utils/time-utils'
 
+import { TNodeWithChannel } from '../../../../shared/api/contracts/nodes-channel-limit.contract'
 import { NodeChannelLimit } from '../node-channel-limit/node-channel-limit'
 
 interface IProps {
-    node: GetNodeCommand.Response['response']
+    node: TNodeWithChannel
 }
 
 export const NodeDetailsCardWidget = memo((props: IProps) => {
@@ -60,7 +60,7 @@ export const NodeDetailsCardWidget = memo((props: IProps) => {
             uuid: node.uuid
         },
         mutationFns: {
-            onSuccess: async (node: UpdateNodeCommand.Response['response']) => {
+            onSuccess: async (node: TNodeWithChannel) => {
                 await queryClient.setQueryData(
                     QueryKeys.nodes.getNode({ uuid: node.uuid }).queryKey,
                     node
@@ -361,7 +361,13 @@ export const NodeDetailsCardWidget = memo((props: IProps) => {
             {node.isConnected && (
                 <SectionCard.Section>
                     <Group gap={6} wrap="wrap">
-                        <Tooltip label={formatInt(node.usersOnline ?? 0) ?? '0'}>
+                        <Tooltip
+                            label={
+                                node.usersOnline === null || node.usersOnline === undefined
+                                    ? '—'
+                                    : (formatInt(node.usersOnline) ?? '—')
+                            }
+                        >
                             <Group
                                 gap={6}
                                 px={8}
@@ -393,10 +399,12 @@ export const NodeDetailsCardWidget = memo((props: IProps) => {
                                     fw={600}
                                     size="xs"
                                 >
-                                    {formatCompactCount(node.usersOnline, {
-                                        million: i18n.language.startsWith('ru') ? 'М' : 'M',
-                                        thousand: i18n.language.startsWith('ru') ? 'К' : 'K'
-                                    })}
+                                    {node.usersOnline === null || node.usersOnline === undefined
+                                        ? '—'
+                                        : formatCompactCount(node.usersOnline, {
+                                              million: i18n.language.startsWith('ru') ? 'М' : 'M',
+                                              thousand: i18n.language.startsWith('ru') ? 'К' : 'K'
+                                          })}
                                 </Text>
                             </Group>
                         </Tooltip>
@@ -486,7 +494,6 @@ export const NodeDetailsCardWidget = memo((props: IProps) => {
                     />
                 </SectionCard.Section>
             )}
-
         </SectionCard.Root>
     )
 })

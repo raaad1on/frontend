@@ -40,7 +40,8 @@ export const useGetNodes = createGetQueryHook({
     getQueryKey: () => nodesQueryKeys.getAllNodes.queryKey,
     rQueryParams: {
         refetchOnMount: true,
-        staleTime: sToMs(5)
+        staleTime: sToMs(5),
+        placeholderData: keepPreviousData
     },
     errorHandler: (error) => errorHandler(error, 'Get All Nodes')
 })

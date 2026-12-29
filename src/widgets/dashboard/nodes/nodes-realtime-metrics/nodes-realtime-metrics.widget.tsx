@@ -1,5 +1,4 @@
 import { Box, Group, Progress, SimpleGrid, Stack, Text, UnstyledButton } from '@mantine/core'
-import { GetNodesCommand } from '@remnawave/backend-contract'
 import { motion } from 'motion/react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -25,15 +24,19 @@ import {
     useViewPreferencesStoreActions
 } from '@entities/dashboard/view-preferences-store'
 
+import {
+    TNodeWithChannel,
+    TDashboardNodes
+} from '../../../../shared/api/contracts/nodes-channel-limit.contract'
 import { isBalancerLiveOk, livePercent } from '../node-card/node-balancer-health'
 import { useDashboardBalancers } from '../node-card/use-dashboard-balancers'
 
 interface IProps {
     isLoading: boolean
-    nodes: GetNodesCommand.Response['response'] | undefined
+    nodes: TDashboardNodes | undefined
 }
 
-type TNode = GetNodesCommand.Response['response'][number]
+type TNode = TNodeWithChannel
 
 function utilizationPercent(speedBytesPerSec: number, ceilingBytesPerSec: number): number {
     if (ceilingBytesPerSec <= 0) return 0
@@ -79,15 +82,16 @@ export function NodesRealtimeUsageMetrics(props: IProps) {
     const { data: systemInfo, isLoading: isStatsLoading } = useGetSystemStats()
     const { data: balancers } = useDashboardBalancers()
 
-    const visibleNodes = useMemo(
-        () => filterByTag(nodes ?? [], activeTag),
-        [nodes, activeTag]
+    const visibleNodes = useMemo(() => filterByTag(nodes ?? [], activeTag), [nodes, activeTag])
+    const enabledVisibleNodes = useMemo(
+        () => visibleNodes.filter((node) => !node.isDisabled),
+        [visibleNodes]
     )
 
     const aggregated = useMemo(() => {
         if (!visibleNodes.length) return null
 
-        return visibleNodes.reduce(
+        return enabledVisibleNodes.reduce(
             (acc, curr) => ({
                 rxSpeed: acc.rxSpeed + (curr.system?.stats.interface?.rxBytesPerSec ?? 0),
                 txSpeed: acc.txSpeed + (curr.system?.stats.interface?.txBytesPerSec ?? 0),
@@ -97,7 +101,7 @@ export function NodesRealtimeUsageMetrics(props: IProps) {
             }),
             { rxSpeed: 0, txSpeed: 0, ceilingBytes: 0 }
         )
-    }, [visibleNodes])
+    }, [enabledVisibleNodes, visibleNodes.length])
 
     const ceilingLabel =
         prettySiRealtimeBytesUtil(aggregated?.ceilingBytes ?? 0, true, true) || '0 B/s'
@@ -125,6 +129,8 @@ export function NodesRealtimeUsageMetrics(props: IProps) {
         const groups = new Map<string, { ceilingBytes: number; count: number; usedSpeed: number }>()
 
         for (const node of nodes) {
+            if (node.isDisabled) continue
+
             const speed = nodeSpeed(node)
             const tags = node.tags.length > 0 ? node.tags : [NO_TAG]
 
@@ -260,9 +266,7 @@ export function NodesRealtimeUsageMetrics(props: IProps) {
                         return (
                             <UnstyledButton
                                 key={card.tag}
-                                onClick={() =>
-                                    setNodesActiveTag(isActive ? null : card.tag)
-                                }
+                                onClick={() => setNodesActiveTag(isActive ? null : card.tag)}
                                 style={{ width: '100%' }}
                             >
                                 <Box
@@ -286,24 +290,35 @@ export function NodesRealtimeUsageMetrics(props: IProps) {
                                                         ? t('common.field.untagged')
                                                         : card.tag}
                                                 </Text>
-                                                <Text ff="monospace" fw={700} size={isMobile ? 'sm' : 'lg'}>
+                                                <Text
+                                                    ff="monospace"
+                                                    fw={700}
+                                                    size={isMobile ? 'sm' : 'lg'}
+                                                >
                                                     {prettySiRealtimeBytesUtil(
                                                         card.usedSpeed,
                                                         true,
                                                         true
                                                     ) || '0 B/s'}
                                                 </Text>
-                                                <Text c="dimmed" size="xs" style={{ lineHeight: 1.3 }}>
-                                                    {t('nodes-realtime-metrics.widget.tag-capacity', {
-                                                        ceiling:
-                                                            prettySiRealtimeBytesUtil(
-                                                                card.ceilingBytes,
-                                                                true,
-                                                                true
-                                                            ) || '0 B/s',
-                                                        count: card.count,
-                                                        percent: card.percent
-                                                    })}
+                                                <Text
+                                                    c="dimmed"
+                                                    size="xs"
+                                                    style={{ lineHeight: 1.3 }}
+                                                >
+                                                    {t(
+                                                        'nodes-realtime-metrics.widget.tag-capacity',
+                                                        {
+                                                            ceiling:
+                                                                prettySiRealtimeBytesUtil(
+                                                                    card.ceilingBytes,
+                                                                    true,
+                                                                    true
+                                                                ) || '0 B/s',
+                                                            count: card.count,
+                                                            percent: card.percent
+                                                        }
+                                                    )}
                                                 </Text>
                                             </Stack>
                                         </Group>

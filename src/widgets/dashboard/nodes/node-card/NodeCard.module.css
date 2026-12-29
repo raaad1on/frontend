@@ -73,7 +73,7 @@
     display: grid;
     grid-template-columns:
         minmax(14rem, 1.45fr)
-        minmax(8.25rem, 0.7fr)
+        minmax(12.25rem, 0.75fr)
         minmax(12.5rem, 0.8fr)
         6.75rem;
     gap: 8px 14px;
@@ -140,7 +140,8 @@
 }
 
 .slotAddress {
-    width: 15ch;
+    width: 17ch;
+    min-width: 17ch;
     text-align: left;
 }
 
@@ -293,7 +294,7 @@
 
 @container nodecard (max-width: 68rem) {
     .desktopGrid {
-        grid-template-columns: minmax(8rem, 1fr) minmax(12rem, 1.2fr) 6.75rem;
+        grid-template-columns: minmax(12.25rem, 1fr) minmax(12rem, 1.2fr) 6.75rem;
         grid-template-areas:
             'identity identity identity'
             'address traffic meta';

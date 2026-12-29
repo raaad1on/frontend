@@ -1,7 +1,6 @@
 import { DataTable, type DataTableSortStatus, useDataTableColumns } from '@kastov/mantine-datatable'
 import { Box, Button, Stack, Text } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
-import { GetNodesCommand } from '@remnawave/backend-contract'
 import { memo, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PiEmpty } from 'react-icons/pi'
@@ -20,15 +19,19 @@ import { sToMs } from '@shared/utils/time-utils'
 import { useNodesActiveTag } from '@entities/dashboard/view-preferences-store'
 
 import {
+    TNodeWithChannel,
+    TDashboardNodes
+} from '../../../../shared/api/contracts/nodes-channel-limit.contract'
+import {
     getNodesTableColumns,
     type NodesTableFilters,
     type NodeStatusFilter
 } from './use-nodes-table-widget'
 
-type NodeType = GetNodesCommand.Response['response'][number]
+type NodeType = TNodeWithChannel
 
 interface IProps {
-    nodes: GetNodesCommand.Response['response'] | undefined
+    nodes: TDashboardNodes | undefined
     selectedRecords: NodeType[]
     setSelectedRecords: (records: NodeType[]) => void
 }

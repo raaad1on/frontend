@@ -1,5 +1,4 @@
 import { Center, Stack, Text, ThemeIcon } from '@mantine/core'
-import { GetNodesCommand } from '@remnawave/backend-contract'
 import { useTranslation } from 'react-i18next'
 import { PiCpu } from 'react-icons/pi'
 import { TbServer } from 'react-icons/tb'
@@ -7,8 +6,10 @@ import { TbServer } from 'react-icons/tb'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { SectionCard } from '@shared/ui/section-card'
 
+import { TDashboardNodes } from '../../../../shared/api/contracts/nodes-channel-limit.contract'
+
 interface IProps {
-    nodes: GetNodesCommand.Response['response']
+    nodes: TDashboardNodes
 }
 
 export const ActivePluginsOnNodesModalShared = (props: IProps) => {

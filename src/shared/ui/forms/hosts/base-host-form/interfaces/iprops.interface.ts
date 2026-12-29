@@ -2,7 +2,6 @@ import { UseFormReturnType } from '@mantine/form'
 import {
     CreateHostCommand,
     GetHostsTagsCommand,
-    GetNodesCommand,
     GetConfigProfilesCommand,
     GetInternalSquadsCommand,
     GetSubscriptionSettingsCommand,
@@ -10,6 +9,8 @@ import {
     UpdateHostCommand,
     UpdateManyHostsCommand
 } from '@remnawave/backend-contract'
+
+import { TDashboardNodes } from '../../../../../api/contracts/nodes-channel-limit.contract'
 
 export interface IProps<
     T extends
@@ -24,7 +25,7 @@ export interface IProps<
     internalSquads: GetInternalSquadsCommand.Response['response']['internalSquads']
     isBulkEdit?: boolean
     isSubmitting: boolean
-    nodes: GetNodesCommand.Response['response']
+    nodes: TDashboardNodes
     removeRequiredFields?: boolean
     responseRules: NonNullable<
         GetSubscriptionSettingsCommand.Response['response']['responseRules']

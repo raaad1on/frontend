@@ -11,7 +11,6 @@ import {
     Textarea,
     ThemeIcon
 } from '@mantine/core'
-import { GetNodesCommand } from '@remnawave/backend-contract'
 import { useCallback, useState } from 'react'
 import ReactCountryFlag from 'react-country-flag'
 import { useTranslation } from 'react-i18next'
@@ -31,8 +30,10 @@ import { ActionCardShared } from '@shared/ui/action-card'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { SectionCard } from '@shared/ui/section-card'
 
+import { TDashboardNodes } from '../../../api/contracts/nodes-channel-limit.contract'
+
 interface IProps {
-    nodes: GetNodesCommand.Response['response']
+    nodes: TDashboardNodes
     onClose: () => void
 }
 

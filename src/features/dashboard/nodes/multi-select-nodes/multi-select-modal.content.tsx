@@ -1,6 +1,6 @@
 import { Stack } from '@mantine/core'
 import { modals } from '@mantine/modals'
-import { GetNodesCommand, NODES_BULK_ACTIONS, TNodesBulkActions } from '@remnawave/backend-contract'
+import { NODES_BULK_ACTIONS, TNodesBulkActions } from '@remnawave/backend-contract'
 import { useTranslation } from 'react-i18next'
 import { PiPulse } from 'react-icons/pi'
 import { TbCancel, TbRefresh, TbRocket } from 'react-icons/tb'
@@ -9,7 +9,9 @@ import { QueryKeys, useBulkNodesActions } from '@shared/api/hooks'
 import { queryClient } from '@shared/api/query-client'
 import { ActionCardShared } from '@shared/ui'
 
-type NodeType = GetNodesCommand.Response['response'][number]
+import { TNodeWithChannel } from '../../../../shared/api/contracts/nodes-channel-limit.contract'
+
+type NodeType = TNodeWithChannel
 
 interface IProps {
     selectedRecords: NodeType[]

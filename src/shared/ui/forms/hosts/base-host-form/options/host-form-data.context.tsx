@@ -2,11 +2,11 @@ import { GetInputPropsReturnType } from '@mantine/form'
 import {
     GetHostsTagsCommand,
     GetInternalSquadsCommand,
-    GetNodesCommand,
     GetSubscriptionTemplatesCommand
 } from '@remnawave/backend-contract'
 import { createContext, ReactNode, useContext } from 'react'
 
+import { TDashboardNodes } from '../../../../../api/contracts/nodes-channel-limit.contract'
 import { THostForm } from '../host-form.types'
 import { IHostJsonFieldConfig } from '../json-fields'
 
@@ -20,7 +20,7 @@ export interface IHostFormData {
     isAllowOnlyInternalSquads: boolean
     isXhttpExtraButtonDisabled: () => boolean
     language: string
-    nodes: GetNodesCommand.Response['response']
+    nodes: TDashboardNodes
     patternHoverCard: (
         showSingle?: boolean,
         showMulti?: boolean,

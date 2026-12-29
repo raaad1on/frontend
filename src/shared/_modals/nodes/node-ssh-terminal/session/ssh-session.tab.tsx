@@ -6,7 +6,6 @@ import type {
 } from '../ssh-terminal.types'
 
 import { Box, Button, Center, Loader } from '@mantine/core'
-import { GetNodeCommand } from '@remnawave/backend-contract'
 import { Terminal } from '@xterm/xterm'
 import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
@@ -19,6 +18,7 @@ import { useCreateSshTicket } from '@shared/api/hooks'
 import type { INodeKeyInfo } from '@entities/ssh-vault'
 import { useSshVaultActions, useSshVaultStatus } from '@entities/ssh-vault'
 
+import { TNodeWithChannel } from '../../../../api/contracts/nodes-channel-limit.contract'
 import classes from '../NodeSshTerminal.module.css'
 import { ConnectionLogScreen } from './connection-log.screen'
 import { ConnectionSetupScreen } from './connection-setup.screen'
@@ -29,7 +29,7 @@ import { TerminalView } from './terminal.view'
 
 interface IProps {
     isHidden: boolean
-    node: GetNodeCommand.Response['response']
+    node: TNodeWithChannel
     onRegister: (handle: ISshSessionHandle | null) => void
     onStatusChange: (status: ISshSessionStatus) => void
 }

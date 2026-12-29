@@ -1,19 +1,19 @@
 import { Badge, Group } from '@mantine/core'
 import { Spotlight } from '@mantine/spotlight'
-import { GetNodesCommand } from '@remnawave/backend-contract'
 import ReactCountryFlag from 'react-country-flag'
 import { useTranslation } from 'react-i18next'
 import { PiUsersDuotone } from 'react-icons/pi'
 import { TbServer, TbServer2 } from 'react-icons/tb'
 
 import { showModal } from '@shared/_modals/show-modal'
-import { formatCompactCount } from '@shared/utils/misc'
 import { EmptyPageLayout } from '@shared/ui/layouts/empty-page'
+import { formatCompactCount } from '@shared/utils/misc'
 
+import { TDashboardNodes } from '../../../../shared/api/contracts/nodes-channel-limit.contract'
 import { NodeStatusBadgeWidget } from '../node-status-badge'
 
 interface IProps {
-    nodes: GetNodesCommand.Response['response']
+    nodes: TDashboardNodes
 }
 
 export const NodesSpotlightSearchWidget = ({ nodes }: IProps) => {
@@ -58,10 +58,12 @@ export const NodesSpotlightSearchWidget = ({ nodes }: IProps) => {
                             size="lg"
                             variant="outline"
                         >
-                            {formatCompactCount(node.usersOnline, {
-                                million: i18n.language.startsWith('ru') ? 'М' : 'M',
-                                thousand: i18n.language.startsWith('ru') ? 'К' : 'K'
-                            })}
+                            {node.usersOnline === null || node.usersOnline === undefined
+                                ? '—'
+                                : formatCompactCount(node.usersOnline, {
+                                      million: i18n.language.startsWith('ru') ? 'М' : 'M',
+                                      thousand: i18n.language.startsWith('ru') ? 'К' : 'K'
+                                  })}
                         </Badge>
                     </Group>
                 ),

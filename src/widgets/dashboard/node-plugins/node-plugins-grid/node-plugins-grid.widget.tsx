@@ -1,6 +1,6 @@
 import { Badge, Center, Group, Stack, Text, ThemeIcon } from '@mantine/core'
 import { modals } from '@mantine/modals'
-import { GetNodesCommand, GetNodePluginsCommand } from '@remnawave/backend-contract'
+import { GetNodePluginsCommand } from '@remnawave/backend-contract'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -29,11 +29,12 @@ import {
     useViewPreferencesStoreActions
 } from '@entities/dashboard/view-preferences-store'
 
+import { TDashboardNodes } from '../../../../shared/api/contracts/nodes-channel-limit.contract'
 import { ActivePluginsOnNodesModalShared } from '../active-on-nodes-modal/adtive-on-nodes.modal.shared'
 import { NodePluginCardWidget } from '../node-plugin-card/node-plugin-card.widget'
 
 interface IProps {
-    nodes: GetNodesCommand.Response['response']
+    nodes: TDashboardNodes
     plugins: GetNodePluginsCommand.Response['response']['nodePlugins']
 }
 

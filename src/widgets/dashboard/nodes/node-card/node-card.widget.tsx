@@ -194,24 +194,25 @@ export const NodeCardWidget = memo((props: IProps) => {
             }
         const { memoryTotal, cpus } = node.system.info
         const { memoryUsed, memoryFree, loadAvg } = node.system.stats
+        const infoKnown = memoryTotal > 0
 
-        const ramPercentage = Math.round((memoryUsed / memoryTotal) * 100)
+        const ramPercentage = infoKnown ? Math.round((memoryUsed / memoryTotal) * 100) : null
 
         let ramColor = 'teal'
-        if (ramPercentage > 70) ramColor = 'yellow'
-        if (ramPercentage > 90) ramColor = 'red'
+        if (ramPercentage !== null && ramPercentage > 70) ramColor = 'yellow'
+        if (ramPercentage !== null && ramPercentage > 90) ramColor = 'red'
 
         if (!node.system.stats.interface)
             return {
                 ramPercentage,
                 ramColor,
-                memoryUsed,
-                memoryFree,
-                memoryTotal,
+                memoryUsed: infoKnown ? memoryUsed : null,
+                memoryFree: infoKnown ? memoryFree : null,
+                memoryTotal: infoKnown ? memoryTotal : null,
                 rxSpeed: null,
                 txSpeed: null,
                 loadAvg: null,
-                cpus: 1,
+                cpus: infoKnown ? cpus : 1,
                 channelUsage: null
             }
 
@@ -221,9 +222,9 @@ export const NodeCardWidget = memo((props: IProps) => {
         return {
             ramPercentage,
             ramColor,
-            memoryUsed,
-            memoryFree,
-            memoryTotal,
+            memoryUsed: infoKnown ? memoryUsed : null,
+            memoryFree: infoKnown ? memoryFree : null,
+            memoryTotal: infoKnown ? memoryTotal : null,
             rxSpeed: prettySiRealtimeBytesUtil(rxBytesPerSec, true, true),
             txSpeed: prettySiRealtimeBytesUtil(txBytesPerSec, true, true),
             loadAvg,
@@ -274,12 +275,18 @@ export const NodeCardWidget = memo((props: IProps) => {
         })
     }
 
-    const usersOnline = node.usersOnline ?? 0
-    const usersOnlineLabel = formatCompactCount(usersOnline, {
-        million: i18n.language.startsWith('ru') ? 'М' : 'M',
-        thousand: i18n.language.startsWith('ru') ? 'К' : 'K'
-    })
-    const usersOnlineExact = formatInt(usersOnline) ?? String(usersOnline)
+    const usersOnline = node.usersOnline
+    const usersOnlineLabel =
+        usersOnline === null || usersOnline === undefined
+            ? '—'
+            : formatCompactCount(usersOnline, {
+                  million: i18n.language.startsWith('ru') ? 'М' : 'M',
+                  thousand: i18n.language.startsWith('ru') ? 'К' : 'K'
+              })
+    const usersOnlineExact =
+        usersOnline === null || usersOnline === undefined
+            ? '—'
+            : (formatInt(usersOnline) ?? String(usersOnline))
 
     const coreCount = Math.max(cpus, 1)
     const loadPercent = (load: number) => Math.round((load / coreCount) * 100)
@@ -350,7 +357,10 @@ export const NodeCardWidget = memo((props: IProps) => {
                 [classes.nodeRowDragging]: isDragging
             })}
             data-drag-overlay={isDragOverlay}
-            onClick={() => handleViewNode(node.uuid)}
+            onClick={() => {
+                if (isDragOverlay || isDragging) return
+                handleViewNode(node.uuid)
+            }}
             ref={isDragOverlay ? undefined : ref}
             style={{
                 ...style,
@@ -368,6 +378,7 @@ export const NodeCardWidget = memo((props: IProps) => {
                     className={clsx(classes.dragHandle, {
                         [classes.dragHandleActive]: isDragging
                     })}
+                    onClick={(event) => event.stopPropagation()}
                     ref={isDragOverlay ? undefined : handleRef}
                 >
                     <PiDotsSixVertical color="white" size="24px" />
@@ -394,7 +405,7 @@ export const NodeCardWidget = memo((props: IProps) => {
                                         <Tooltip label={usersOnlineExact}>
                                             <Badge
                                                 className={classes.usersBadge}
-                                                color={usersOnline > 0 ? 'teal' : 'gray'}
+                                                color={(usersOnline ?? 0) > 0 ? 'teal' : 'gray'}
                                                 leftSection={<PiUsersDuotone size={14} />}
                                                 size="lg"
                                                 variant="outline"
@@ -618,7 +629,7 @@ export const NodeCardWidget = memo((props: IProps) => {
                             <Tooltip label={usersOnlineExact}>
                                 <Badge
                                     className={classes.usersBadge}
-                                    color={usersOnline > 0 ? 'teal' : 'gray'}
+                                    color={(usersOnline ?? 0) > 0 ? 'teal' : 'gray'}
                                     leftSection={<PiUsersDuotone size={14} />}
                                     size="md"
                                     variant="outline"

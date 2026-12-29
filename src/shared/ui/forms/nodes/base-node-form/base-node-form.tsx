@@ -8,7 +8,6 @@ import {
     GetNodeIntegrationsCommand,
     GetNodePluginsCommand,
     GetNodeSecretKeyCommand,
-    GetNodeCommand,
     UpdateNodeCommand
 } from '@remnawave/backend-contract'
 import { NodeErrorMessageWidget } from '@widgets/dashboard/nodes/node-error-message'
@@ -22,6 +21,7 @@ import { useIsMobile } from '@shared/hooks'
 import { ModalFooter } from '@shared/ui/modal-footer'
 import { readChannelLimitBits } from '@shared/utils/channel-limit/channel-limit'
 
+import { TNodeWithChannel } from '../../../../api/contracts/nodes-channel-limit.contract'
 import { NodeChannelLimitCard } from './node-channel-limit.card'
 import { NodeConfigProfilesCard } from './node-config-profiles.card'
 import { NodeConsumptionCard } from './node-consumption.card'
@@ -59,7 +59,7 @@ interface IProps<T extends TNodeFormValues> {
     handleClose: () => void
     handleSubmit: () => void
     isDataSubmitting: boolean
-    node: GetNodeCommand.Response['response']
+    node: TNodeWithChannel
     nodeBalancersCard?: ReactNode
     nodeDetailsCard?: ReactNode
     nodeIntegrations: GetNodeIntegrationsCommand.Response['response']['nodeIntegrations']

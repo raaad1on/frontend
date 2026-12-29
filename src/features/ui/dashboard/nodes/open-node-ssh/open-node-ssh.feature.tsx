@@ -1,5 +1,4 @@
 import { ActionIcon, Tooltip } from '@mantine/core'
-import { GetNodeCommand } from '@remnawave/backend-contract'
 import { memo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TbTerminal2 } from 'react-icons/tb'
@@ -9,8 +8,10 @@ import { useIsMobile } from '@shared/hooks'
 
 import { useExperimentalFeature } from '@entities/dashboard/view-preferences-store'
 
+import { TNodeWithChannel } from '../../../../../shared/api/contracts/nodes-channel-limit.contract'
+
 interface IProps {
-    node: GetNodeCommand.Response['response']
+    node: TNodeWithChannel
 }
 
 const OpenNodeSshFeatureComponent = (props: IProps) => {

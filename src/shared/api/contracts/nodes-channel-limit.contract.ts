@@ -21,7 +21,8 @@ export const ChannelLimitBitsPerSecSchema = z
 const PublishedNodeSchema = GetNodeCommand.ResponseSchema.shape.response
 
 export const NodeWithChannelSchema = PublishedNodeSchema.extend({
-    channelLimitBitsPerSec: ChannelLimitBitsPerSecSchema
+    channelLimitBitsPerSec: ChannelLimitBitsPerSecSchema,
+    usersOnline: z.number().nullable()
 })
 
 export const GetNodesWithChannelCommand = {
@@ -69,6 +70,7 @@ export const ReorderNodesWithChannelCommand = {
 } as const
 
 export type TNodeWithChannel = z.infer<typeof NodeWithChannelSchema>
+export type TDashboardNodes = TNodeWithChannel[]
 export type TCreateNodeWithChannel = z.infer<typeof CreateNodeWithChannelCommand.RequestBodySchema>
 export type TUpdateNodeWithChannel = z.infer<typeof UpdateNodeWithChannelCommand.RequestBodySchema>
 export type TGetNodesWithChannelResponse = z.infer<typeof GetNodesWithChannelCommand.ResponseSchema>

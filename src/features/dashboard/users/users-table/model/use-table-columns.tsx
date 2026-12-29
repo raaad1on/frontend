@@ -1,7 +1,6 @@
 import { MRT_ColumnDef } from '@kastov/mantine-react-table-open'
 import { Badge, ComboboxItem, Group, SelectProps, Stack, Text, Tooltip } from '@mantine/core'
 import {
-    GetNodesCommand,
     GetUsersCommand,
     GetExternalSquadsCommand,
     GetInternalSquadsCommand
@@ -18,6 +17,7 @@ import { ConnectedNodeColumnEntity } from '@entities/dashboard/users/ui/table-co
 import { StatusColumnEntity } from '@entities/dashboard/users/ui/table-columns/status'
 import { UsernameColumnEntity } from '@entities/dashboard/users/ui/table-columns/username'
 
+import { TDashboardNodes } from '../../../../../shared/api/contracts/nodes-channel-limit.contract'
 import { NodeSelectItem, NodeSelectItemProps } from './node-select-item'
 import { TrafficLimitRangeFilter } from './traffic-limit-range-filter'
 
@@ -38,7 +38,7 @@ const renderSelectOption: SelectProps['renderOption'] = ({ option }) => {
 export const useUserTableColumns = (
     internalSquads?: GetInternalSquadsCommand.Response['response'],
     externalSquads?: GetExternalSquadsCommand.Response['response'],
-    nodes?: GetNodesCommand.Response['response']
+    nodes?: TDashboardNodes
 ) => {
     const { t, i18n } = useTranslation()
 

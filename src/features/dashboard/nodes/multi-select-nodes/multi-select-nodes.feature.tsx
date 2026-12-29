@@ -11,7 +11,6 @@ import {
     Transition
 } from '@mantine/core'
 import { modals } from '@mantine/modals'
-import { GetNodesCommand } from '@remnawave/backend-contract'
 import { useTranslation } from 'react-i18next'
 import {
     TbArrowBarToDown,
@@ -29,13 +28,14 @@ import { QueryKeys, useBulkNodesProfileModification } from '@shared/api/hooks'
 import { XrayLogo } from '@shared/ui/logos'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 
+import { TNodeWithChannel } from '../../../../shared/api/contracts/nodes-channel-limit.contract'
 import { BulkUpdateNodesModalContent } from './bulk-update-nodes.modal.content'
 import { MultiSelectNodesModalContent } from './multi-select-modal.content'
 
 interface IProps {
     moveSelected: (mode: 'bottom' | 'down' | 'top' | 'up') => void
-    selectedRecords: GetNodesCommand.Response['response'][number][]
-    setSelectedRecords: (records: GetNodesCommand.Response['response'][number][]) => void
+    selectedRecords: TNodeWithChannel[]
+    setSelectedRecords: (records: TNodeWithChannel[]) => void
 }
 
 export const MultiSelectNodesFeature = (props: IProps) => {
@@ -94,10 +94,15 @@ export const MultiSelectNodesFeature = (props: IProps) => {
                             <Stack gap="sm">
                                 <Group justify="space-between">
                                     <Badge color="shaded-gray" size="lg" variant="soft">
-                                        {t('common.message.selected', { count: selectedRecords.length })}
+                                        {t('common.message.selected', {
+                                            count: selectedRecords.length
+                                        })}
                                     </Badge>
                                     <Group gap={0} justify="flex-end">
-                                        <Tooltip label={t('common.action.clear-selection')} withArrow>
+                                        <Tooltip
+                                            label={t('common.action.clear-selection')}
+                                            withArrow
+                                        >
                                             <CloseButton onClick={() => setSelectedRecords([])} />
                                         </Tooltip>
                                     </Group>

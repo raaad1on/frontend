@@ -1,6 +1,5 @@
 import { ActionIcon, Badge, Group, Progress, Stack, Text, Tooltip } from '@mantine/core'
 import { notifications } from '@mantine/notifications'
-import { GetNodeCommand } from '@remnawave/backend-contract'
 import { memo, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -24,10 +23,11 @@ import {
 import { copyScreenshotToClipboard } from '@shared/utils/copy-screenshot.util'
 import { formatDurationUtil } from '@shared/utils/time-utils'
 
+import { TNodeWithChannel } from '../../../../shared/api/contracts/nodes-channel-limit.contract'
 import classes from './node-system-card.module.css'
 
 interface IProps {
-    node: GetNodeCommand.Response['response']
+    node: TNodeWithChannel
 }
 
 export const NodeSystemCardWidget = memo((props: IProps) => {
@@ -57,6 +57,7 @@ export const NodeSystemCardWidget = memo((props: IProps) => {
         if (!node.system) return null
 
         const total = node.system.info.memoryTotal
+        if (total <= 0) return null
         const free = node.system.stats.memoryFree
         const used = total - free
         const percentage = total > 0 ? Math.round((used / total) * 100) : 0
@@ -208,8 +209,7 @@ export const NodeSystemCardWidget = memo((props: IProps) => {
                                             {interfaceData.rxSpeed}
                                         </Text>
                                         <Text c="dimmed" ff="monospace" size="10px">
-                                            {t('common.field.total')}:{' '}
-                                            {interfaceData.rxTotal}
+                                            {t('common.field.total')}: {interfaceData.rxTotal}
                                         </Text>
                                     </Stack>
                                     <Stack gap={0}>
@@ -226,8 +226,7 @@ export const NodeSystemCardWidget = memo((props: IProps) => {
                                             {interfaceData.txSpeed}
                                         </Text>
                                         <Text c="dimmed" ff="monospace" size="10px">
-                                            {t('common.field.total')}:{' '}
-                                            {interfaceData.txTotal}
+                                            {t('common.field.total')}: {interfaceData.txTotal}
                                         </Text>
                                     </Stack>
                                 </Group>
