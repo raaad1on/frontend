@@ -402,6 +402,10 @@
     "consumption": "Consumption",
     "core-configuration": "Core configuration",
     "tracking-and-billing": "Tracking & billing",
+    "guaranteed-channel": "Guaranteed channel",
+    "channel-limit": "Ceiling",
+    "channel-unit": "Unit",
+    "channel-limit-hint": "If the field is empty, 1 Gbit/s is used.",
     "management": "Management"
   },
   "home": {
@@ -646,7 +650,13 @@
   "nodes-realtime-metrics": {
     "widget": {
       "download-speed": "Download speed",
-      "upload-speed": "Upload speed"
+      "upload-speed": "Upload speed",
+      "channel-capacity": "of {{ceiling}} · {{percent}}%",
+      "tag-capacity": "{{count}} nodes · of {{ceiling}} · {{percent}}%",
+      "unique-online": "unique users",
+      "problem-nodes": "Nodes",
+      "problem-nodes-ok": "Need attention",
+      "problem-nodes-hint": "Need attention"
     }
   },
   "internal-squads-usage-drawer": {
@@ -960,7 +970,10 @@
       "disable-node": "Disable node",
       "config-profile-or-inbounds-is-missing": "Config profile or inbounds is missing",
       "xray-core-version": "Xray Core version",
-      "remnawave-node-version": "Node version, @remnawave/node"
+      "remnawave-node-version": "Node version, @remnawave/node",
+      "balancers": "Balancers",
+      "channel": "Channel",
+      "channel-limit": "limit"
     }
   },
   "config-profiles": {
@@ -978,6 +991,25 @@
       "network": "Network",
       "kernel": "Kernel"
     }
+  },
+  "node-balancers-card": {
+    "title": "Balancers",
+    "collected-at": "Snapshot {{time}}",
+    "empty-pool": "Empty pool",
+    "selected-count": "{{count}} selected",
+    "selector": "Selector",
+    "expected": "Expected",
+    "selected": "Selected",
+    "tag": "Tag",
+    "status": "Status",
+    "delay": "Delay",
+    "cost": "Cost",
+    "stdev": "Stdev",
+    "load-failed": "Could not load balancer state",
+    "no-data": "No balancer data for this node",
+    "unavailable": "Balancer state is unavailable",
+    "no-balancers": "This node has no balancers",
+    "dashboard-icon": "{{tag}}: {{alive}} of {{total}} alive ({{percent}}%)"
   },
   "node-stats": {
     "card": {

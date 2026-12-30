@@ -2,13 +2,12 @@ import { DeleteNodeFeature } from '@features/ui/dashboard/nodes/delete-node'
 import { ResetNodeTrafficFeature } from '@features/ui/dashboard/nodes/reset-node-traffic'
 import { RestartNodeButtonFeature } from '@features/ui/dashboard/nodes/restart-node-button'
 import { ToggleNodeStatusButtonFeature } from '@features/ui/dashboard/nodes/toggle-node-status-button'
-import { Button, CopyButton, Group, Menu, px, Stack } from '@mantine/core'
+import { Box, Button, CopyButton, Group, Menu, px, Stack } from '@mantine/core'
 import { UseFormReturnType } from '@mantine/form'
 import {
     GetNodeIntegrationsCommand,
     GetNodePluginsCommand,
     GetNodeSecretKeyCommand,
-    GetNodeCommand,
     UpdateNodeCommand
 } from '@remnawave/backend-contract'
 import { NodeErrorMessageWidget } from '@widgets/dashboard/nodes/node-error-message'
@@ -20,7 +19,10 @@ import { TbCopy, TbDots } from 'react-icons/tb'
 
 import { useIsMobile } from '@shared/hooks'
 import { ModalFooter } from '@shared/ui/modal-footer'
+import { readChannelLimitBits } from '@shared/utils/channel-limit/channel-limit'
 
+import { TNodeWithChannel } from '../../../../api/contracts/nodes-channel-limit.contract'
+import { NodeChannelLimitCard } from './node-channel-limit.card'
 import { NodeConfigProfilesCard } from './node-config-profiles.card'
 import { NodeConsumptionCard } from './node-consumption.card'
 import { NodeIpsCard } from './node-ips.card'
@@ -48,12 +50,17 @@ const cardVariants = {
     }
 }
 
-interface IProps<T extends UpdateNodeCommand.RequestBody> {
+type TNodeFormValues = UpdateNodeCommand.RequestBody & {
+    channelLimitBitsPerSec?: number | null
+}
+
+interface IProps<T extends TNodeFormValues> {
     form: UseFormReturnType<T>
     handleClose: () => void
     handleSubmit: () => void
     isDataSubmitting: boolean
-    node: GetNodeCommand.Response['response']
+    node: TNodeWithChannel
+    nodeBalancersCard?: ReactNode
     nodeDetailsCard?: ReactNode
     nodeIntegrations: GetNodeIntegrationsCommand.Response['response']['nodeIntegrations']
     nodePlugins: GetNodePluginsCommand.Response['response']['nodePlugins']
@@ -61,13 +68,14 @@ interface IProps<T extends UpdateNodeCommand.RequestBody> {
     secretKey: GetNodeSecretKeyCommand.Response['response'] | undefined
 }
 
-export const BaseNodeForm = <T extends UpdateNodeCommand.RequestBody>(props: IProps<T>) => {
+export const BaseNodeForm = <T extends TNodeFormValues>(props: IProps<T>) => {
     const {
         form,
         node,
         nodeIntegrations,
         nodePlugins,
         secretKey,
+        nodeBalancersCard,
         nodeDetailsCard,
         nodeSystemCard,
         handleClose,
@@ -91,6 +99,17 @@ export const BaseNodeForm = <T extends UpdateNodeCommand.RequestBody>(props: IPr
                     {nodeDetailsCard && (
                         <MotionWrapper variants={cardVariants}>{nodeDetailsCard}</MotionWrapper>
                     )}
+
+                    {nodeBalancersCard && (
+                        <MotionWrapper variants={cardVariants}>{nodeBalancersCard}</MotionWrapper>
+                    )}
+
+                    <NodeChannelLimitCard
+                        cardVariants={cardVariants}
+                        form={form as never}
+                        initialBits={readChannelLimitBits(node)}
+                        motionWrapper={MotionWrapper}
+                    />
 
                     {nodeSystemCard && node.system && (
                         <MotionWrapper variants={cardVariants}>{nodeSystemCard}</MotionWrapper>
@@ -131,69 +150,76 @@ export const BaseNodeForm = <T extends UpdateNodeCommand.RequestBody>(props: IPr
                     />
                 </MotionStack>
             ) : (
-                <Group align="flex-start" gap="md" grow={false} wrap="wrap">
-                    {/* Left Side */}
-                    <MotionStack
-                        animate="visible"
-                        gap="md"
-                        initial="hidden"
-                        style={{ flex: '1 1 400px' }}
-                        variants={containerVariants}
-                    >
-                        <NodeErrorMessageWidget node={node} />
-
+                <Stack gap="md">
+                    <NodeErrorMessageWidget node={node} />
+                    <Group align="flex-start" gap="md" grow={false} wrap="wrap">
                         {nodeDetailsCard && (
-                            <MotionWrapper variants={cardVariants}>{nodeDetailsCard}</MotionWrapper>
+                            <Box style={{ flex: '1 1 400px' }}>{nodeDetailsCard}</Box>
                         )}
-
-                        <NodeVitalsCard
-                            cardVariants={cardVariants}
-                            form={form}
-                            motionWrapper={MotionWrapper}
-                            nodeIntegrations={nodeIntegrations}
-                            nodePlugins={nodePlugins}
-                            nodeUuid={node.uuid}
-                            secretKey={secretKey}
-                        />
-
-                        <NodeConsumptionCard
-                            cardVariants={cardVariants}
-                            form={form}
-                            motionWrapper={MotionWrapper}
-                        />
-                    </MotionStack>
-
-                    {/* Right Side */}
-                    <MotionStack
-                        animate="visible"
-                        gap="md"
-                        initial="hidden"
-                        style={{ flex: '1 1 400px' }}
-                        variants={containerVariants}
-                    >
                         {nodeSystemCard && node.system && (
-                            <MotionWrapper variants={cardVariants}>{nodeSystemCard}</MotionWrapper>
+                            <Box style={{ flex: '1 1 400px' }}>{nodeSystemCard}</Box>
                         )}
+                    </Group>
+                    {nodeBalancersCard}
+                    <Group align="flex-start" gap="md" grow={false} wrap="wrap">
+                        <MotionStack
+                            animate="visible"
+                            gap="md"
+                            initial="hidden"
+                            style={{ flex: '1 1 400px' }}
+                            variants={containerVariants}
+                        >
+                            <NodeChannelLimitCard
+                                cardVariants={cardVariants}
+                                form={form as never}
+                                initialBits={readChannelLimitBits(node)}
+                                motionWrapper={MotionWrapper}
+                            />
 
-                        <NodeConfigProfilesCard
-                            cardVariants={cardVariants}
-                            form={form}
-                            motionWrapper={MotionWrapper}
-                        />
+                            <NodeVitalsCard
+                                cardVariants={cardVariants}
+                                form={form}
+                                motionWrapper={MotionWrapper}
+                                nodeIntegrations={nodeIntegrations}
+                                nodePlugins={nodePlugins}
+                                nodeUuid={node.uuid}
+                                secretKey={secretKey}
+                            />
 
-                        <NodeIpsCard
-                            cardVariants={cardVariants}
-                            form={form}
-                            motionWrapper={MotionWrapper}
-                        />
+                            <NodeConsumptionCard
+                                cardVariants={cardVariants}
+                                form={form}
+                                motionWrapper={MotionWrapper}
+                            />
+                        </MotionStack>
 
-                        <NodeTrackingAndBillingCard
-                            cardVariants={cardVariants}
-                            form={form}
-                            motionWrapper={MotionWrapper}
-                        />
-                    </MotionStack>
-                </Group>
+                        <MotionStack
+                            animate="visible"
+                            gap="md"
+                            initial="hidden"
+                            style={{ flex: '1 1 400px' }}
+                            variants={containerVariants}
+                        >
+                            <NodeConfigProfilesCard
+                                cardVariants={cardVariants}
+                                form={form}
+                                motionWrapper={MotionWrapper}
+                            />
+
+                            <NodeIpsCard
+                                cardVariants={cardVariants}
+                                form={form}
+                                motionWrapper={MotionWrapper}
+                            />
+
+                            <NodeTrackingAndBillingCard
+                                cardVariants={cardVariants}
+                                form={form}
+                                motionWrapper={MotionWrapper}
+                            />
+                        </MotionStack>
+                    </Group>
+                </Stack>
             )}
 
             <ModalFooter isMobile={isMobile}>

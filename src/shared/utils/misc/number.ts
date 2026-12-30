@@ -60,6 +60,23 @@ export function formatInt(value: number | string, options?: FormatterOptions) {
     return formatDecimal(value, { ...options, precision: 0 })
 }
 
+export function formatCompactCount(
+    value: number | null | undefined,
+    suffixes: { million: string; thousand: string } = { million: 'M', thousand: 'K' }
+): string {
+    const count = Math.max(0, Math.round(value ?? 0))
+
+    if (count < 10_000) return String(count)
+
+    if (count < 999_500) {
+        return `${Math.round(count / 1000)}${suffixes.thousand}`
+    }
+
+    const millions = count / 1_000_000
+    const rounded = millions >= 10 ? Math.round(millions) : Math.round(millions * 10) / 10
+    return `${rounded}${suffixes.million}`
+}
+
 export function formatPercentage(value: number | string, options?: FormatterOptions): string {
     return formatDecimal(value, { ...options, suffix: '%' })
 }

@@ -1,16 +1,16 @@
 import { Menu } from '@mantine/core'
 import { modals } from '@mantine/modals'
-import { GetNodeCommand } from '@remnawave/backend-contract'
 import { useTranslation } from 'react-i18next'
 import { TbReload, TbRocket } from 'react-icons/tb'
 
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 
+import { TNodeWithChannel } from '../../../../../shared/api/contracts/nodes-channel-limit.contract'
 import { RestartNodeModalContentFeature } from './restart-node.modal-content.feature'
 
 interface IProps {
     handleClose: () => void
-    node: GetNodeCommand.Response['response']
+    node: TNodeWithChannel
 }
 
 export function RestartNodeButtonFeature(props: IProps) {

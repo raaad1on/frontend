@@ -10,6 +10,14 @@ import { keepPreviousData } from '@tanstack/react-query'
 
 import { sToMs } from '@shared/utils/time-utils'
 
+import {
+    GetNodeWithChannelCommand,
+    GetNodesWithChannelCommand
+} from '../../contracts/nodes-channel-limit.contract'
+import {
+    GetNodesDashboardSnapshotCommand,
+    NODES_DASHBOARD_SNAPSHOT_URL
+} from '../../contracts/nodes-dashboard-snapshot.contract'
 import { createGetQueryHook, errorHandler } from '../../tsq-helpers'
 
 export const nodesQueryKeys = createQueryKeys('nodes', {
@@ -25,6 +33,9 @@ export const nodesQueryKeys = createQueryKeys('nodes', {
     getAllTags: {
         queryKey: null
     },
+    getDashboardSnapshot: {
+        queryKey: null
+    },
     getNodeMetadata: (route: GetNodeMetadataCommand.RequestParams) => ({
         queryKey: [route]
     })
@@ -32,18 +43,34 @@ export const nodesQueryKeys = createQueryKeys('nodes', {
 
 export const useGetNodes = createGetQueryHook({
     endpoint: GetNodesCommand.TSQ_url,
-    responseSchema: GetNodesCommand.ResponseSchema,
+    responseSchema: GetNodesWithChannelCommand.ResponseSchema,
     getQueryKey: () => nodesQueryKeys.getAllNodes.queryKey,
     rQueryParams: {
         refetchOnMount: true,
-        staleTime: sToMs(5)
+        staleTime: sToMs(5),
+        placeholderData: keepPreviousData
     },
     errorHandler: (error) => errorHandler(error, 'Get All Nodes')
 })
 
+export const useGetNodesDashboardSnapshot = createGetQueryHook({
+    endpoint: NODES_DASHBOARD_SNAPSHOT_URL,
+    responseSchema: GetNodesDashboardSnapshotCommand.ResponseSchema,
+    getQueryKey: () => nodesQueryKeys.getDashboardSnapshot.queryKey,
+    rQueryParams: {
+        refetchOnMount: true,
+        staleTime: sToMs(5),
+        placeholderData: keepPreviousData,
+        retry: false
+    },
+    errorHandler: (error) => {
+        throw error
+    }
+})
+
 export const useGetNode = createGetQueryHook({
     endpoint: GetNodeCommand.TSQ_url,
-    responseSchema: GetNodeCommand.ResponseSchema,
+    responseSchema: GetNodeWithChannelCommand.ResponseSchema,
     routeParamsSchema: GetNodeCommand.RequestParamSchema,
     getQueryKey: ({ route }) => nodesQueryKeys.getNode(route!).queryKey,
     rQueryParams: {

@@ -8,11 +8,7 @@ import {
     TreeNodeData,
     useTree
 } from '@mantine/core'
-import {
-    GetConfigProfilesCommand,
-    GetHostsCommand,
-    GetNodesCommand
-} from '@remnawave/backend-contract'
+import { GetConfigProfilesCommand, GetHostsCommand } from '@remnawave/backend-contract'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PiListChecks, PiTag } from 'react-icons/pi'
@@ -23,9 +19,11 @@ import { CountryFlag } from '@shared/ui/get-country-flag'
 import { XrayLogo } from '@shared/ui/logos'
 import { SectionCard } from '@shared/ui/section-card'
 
+import { TNodeWithChannel } from '../../../api/contracts/nodes-channel-limit.contract'
+
 type TopologyConfigProfile = GetConfigProfilesCommand.Response['response']['configProfiles'][number]
 type TopologyHost = GetHostsCommand.Response['response'][number]
-type TopologyNode = GetNodesCommand.Response['response'][number]
+type TopologyNode = TNodeWithChannel
 
 type NodeInboundsHostsTreeMeta =
     | { active: boolean; hostsCount: number; kind: 'inbound'; type: string }

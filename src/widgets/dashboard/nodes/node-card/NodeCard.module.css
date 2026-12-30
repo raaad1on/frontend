@@ -1,5 +1,7 @@
 .nodeRow {
     position: relative;
+    container-type: inline-size;
+    container-name: nodecard;
     background: linear-gradient(
         135deg,
         var(--mantine-color-dark-6) 0%,
@@ -69,9 +71,255 @@
 
 .desktopGrid {
     display: grid;
-    grid-template-columns: minmax(0, 5.5fr) minmax(0, 2.5fr) minmax(0, 2fr) minmax(0, 2fr);
-    gap: var(--mantine-spacing-md);
+    grid-template-columns:
+        minmax(14rem, 1.45fr)
+        minmax(12.25rem, 0.75fr)
+        minmax(12.5rem, 0.8fr)
+        6.75rem;
+    gap: 8px 14px;
     align-items: center;
+}
+
+.usersBadge {
+    width: 5.4rem;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+@media (max-width: 48em) {
+    .usersBadge {
+        width: 5.25rem;
+    }
+}
+
+.slot {
+    display: inline-block;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.slotPercent {
+    width: 4ch;
+    text-align: right;
+}
+
+.slotSpeed {
+    width: 11ch;
+    text-align: left;
+}
+
+.slotTrafficUsed {
+    width: 11ch;
+    text-align: left;
+}
+
+.slotTrafficLimit {
+    width: 11ch;
+    text-align: right;
+}
+
+.slotReset {
+    width: 2ch;
+    text-align: right;
+}
+
+.slotUptime {
+    width: 4ch;
+    text-align: left;
+}
+
+.slotVersion {
+    width: 8ch;
+    text-align: left;
+}
+
+.slotNodeVersion {
+    width: 6ch;
+    text-align: left;
+}
+
+.slotAddress {
+    width: 17ch;
+    min-width: 17ch;
+    text-align: left;
+}
+
+.loadSlots {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55ch;
+    flex-shrink: 0;
+}
+
+.channelSlot {
+    width: 4ch;
+    text-align: right;
+    flex-shrink: 0;
+}
+
+.desktopIdentity {
+    min-width: 0;
+}
+
+.identityRow {
+    /* Same left edge as the metrics line; 510px ends at the channel percent. */
+    width: 510px;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.desktopAddress {
+    min-width: 0;
+}
+
+.desktopTraffic {
+    min-width: 0;
+}
+
+.desktopMeta {
+    min-width: 0;
+}
+
+.metricsLine {
+    flex-wrap: nowrap;
+    row-gap: 6px;
+}
+
+.versionGroup {
+    flex-shrink: 0;
+}
+
+.versionIcon {
+    display: inline-flex;
+    flex-shrink: 0;
+}
+
+.mobileMetricsRow {
+    min-width: 0;
+}
+
+/* Card content is narrower than the metrics line: tighten gaps before versions hit the handle. */
+@container nodecard (max-width: 42.25rem) {
+    .metricsLine {
+        gap: 8px !important;
+    }
+
+    .metricsLine .versionGroup {
+        gap: 8px !important;
+    }
+}
+
+@container nodecard (max-width: 38.5rem) {
+    .metricsLine {
+        gap: 4px !important;
+    }
+
+    .metricsLine .versionGroup {
+        gap: 4px !important;
+    }
+
+    .metricsLine :global(.mantine-Progress-root) {
+        width: 16px !important;
+    }
+
+    .channelGauge {
+        display: none;
+    }
+}
+
+.providerBadge {
+    margin-left: auto;
+    flex: 0 1 auto;
+    min-width: 2.25rem;
+    max-width: 100%;
+    overflow: hidden;
+    cursor: default;
+}
+
+.providerBadge :global(.mantine-Badge-label) {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.providerLabel {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mobileCard {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.mobileHeader {
+    min-width: 0;
+}
+
+.mobileHeader .addressText {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+}
+
+.mobileProvider {
+    flex: 0 0 auto;
+    margin-left: auto;
+}
+
+.mobileProvider .providerBadge {
+    max-width: 100%;
+    margin-left: 0;
+}
+
+.mobileIdentityRow {
+    width: 100%;
+    min-width: 0;
+}
+
+.mobileSpeedRow {
+    width: 100%;
+    min-width: 0;
+}
+
+.mobileIdentityRow .nameContainer {
+    min-width: 0;
+}
+
+@container nodecard (max-width: 68rem) {
+    .desktopGrid {
+        grid-template-columns: minmax(12.25rem, 1fr) minmax(12rem, 1.2fr) 6.75rem;
+        grid-template-areas:
+            'identity identity identity'
+            'address traffic meta';
+    }
+
+    .desktopIdentity {
+        grid-area: identity;
+    }
+
+    .desktopAddress {
+        grid-area: address;
+        justify-self: start;
+    }
+
+    .desktopTraffic {
+        grid-area: traffic;
+        max-width: none;
+    }
+
+    .desktopMeta {
+        grid-area: meta;
+        justify-self: end;
+        align-self: center;
+        width: 6.75rem;
+    }
 }
 
 .mobileLayout {
@@ -79,8 +327,8 @@
 }
 
 .nameContainer {
-    min-width: 0;
-    flex: 1;
+    min-width: 11.5rem;
+    flex: 1 1 auto;
 }
 
 .nodeName {
@@ -152,7 +400,7 @@
     }
 
     .nodeRow {
-        padding: 10px 36px 10px 10px;
+        padding: 8px 40px 8px 10px;
         margin-bottom: 6px;
     }
 
@@ -167,17 +415,17 @@
     }
 
     .nodeName {
-        max-width: calc(100vw - 180px);
+        max-width: 100%;
     }
 
     .addressText {
-        max-width: calc(100vw - 80px);
+        max-width: calc(100vw - 168px);
     }
 }
 
 @media (max-width: 480px) {
     .nodeRow {
-        padding: 10px 36px 10px 10px;
+        padding: 8px 40px 8px 10px;
         margin-bottom: 6px;
     }
 
@@ -188,11 +436,58 @@
 
     .nodeName {
         font-size: 0.9rem;
-        max-width: calc(100vw - 160px);
+        max-width: 100%;
     }
 
     .addressText {
         font-size: 0.8rem;
-        max-width: calc(100vw - 60px);
+        max-width: calc(100vw - 156px);
+    }
+}
+
+@media (max-width: 429px) {
+    .mobileMetricsRow {
+        gap: 4px !important;
+    }
+
+    .mobileMetricsRow .versionGroup {
+        gap: 4px !important;
+    }
+}
+
+@media (max-width: 389px) {
+    .nodeRow {
+        padding-right: 40px;
+    }
+
+    .mobileHeader {
+        gap: 4px !important;
+    }
+
+    .mobileProvider .providerBadge {
+        width: 28px;
+        min-width: 28px;
+        padding-inline: 2px;
+        justify-content: center;
+    }
+
+    .mobileMetricsRow {
+        gap: 2px !important;
+    }
+
+    .mobileMetricsRow .versionGroup {
+        gap: 2px !important;
+    }
+
+    .mobileSpeedRow {
+        gap: 4px;
+    }
+
+    .mobileCard :global(.mantine-Progress-root) {
+        width: 12px !important;
+    }
+
+    .mobileMetricsRow .versionIcon {
+        display: none;
     }
 }

@@ -2,7 +2,6 @@ import { MultiSelectNodesFeature } from '@features/dashboard/nodes/multi-select-
 import { NodesHeaderActionButtonsFeature } from '@features/ui/dashboard/nodes/nodes-header-action-buttons'
 import { Grid, Stack } from '@mantine/core'
 /* eslint-disable no-nested-ternary */
-import { GetNodesCommand } from '@remnawave/backend-contract'
 import { NodesDataTableWidget } from '@widgets/dashboard/nodes/nodes-datatable/nodes-datatable.widget'
 import { NodesRealtimeUsageMetrics } from '@widgets/dashboard/nodes/nodes-realtime-metrics'
 import { NodesTableWidget } from '@widgets/dashboard/nodes/nodes-table'
@@ -21,6 +20,7 @@ import {
     useViewPreferencesStoreActions
 } from '@entities/dashboard/view-preferences-store'
 
+import { TNodeWithChannel } from '../../../../../shared/api/contracts/nodes-channel-limit.contract'
 import { IProps } from './interfaces'
 
 export default function NodesPageComponent(props: IProps) {
@@ -30,9 +30,7 @@ export default function NodesPageComponent(props: IProps) {
 
     const viewMode = useNodesViewMode()
     const { setNodesViewMode } = useViewPreferencesStoreActions()
-    const [selectedRecords, setSelectedRecords] = useState<
-        GetNodesCommand.Response['response'][number][]
-    >([])
+    const [selectedRecords, setSelectedRecords] = useState<TNodeWithChannel[]>([])
 
     const { mutate: reorderNodes } = useReorderNodes({
         mutationFns: {

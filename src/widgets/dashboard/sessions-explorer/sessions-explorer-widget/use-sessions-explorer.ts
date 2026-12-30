@@ -1,9 +1,11 @@
-import { ConnectionsByNodeResultCommand, GetNodesCommand } from '@remnawave/backend-contract'
+import { ConnectionsByNodeResultCommand } from '@remnawave/backend-contract'
 import { useEffect, useRef, useState } from 'react'
 
 import { useConnectionsByNodeResultMutation, useConnectionsByNode } from '@shared/api/hooks'
 
-type NodeType = GetNodesCommand.Response['response'][number]
+import { TNodeWithChannel } from '../../../../shared/api/contracts/nodes-channel-limit.contract'
+
+type NodeType = TNodeWithChannel
 type NodeIpEntry = NonNullable<
     ConnectionsByNodeResultCommand.Response['response']['result']
 >['users'][number]['ips'][number]

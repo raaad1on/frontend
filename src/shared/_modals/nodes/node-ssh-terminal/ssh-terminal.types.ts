@@ -1,4 +1,4 @@
-import type { GetNodeCommand } from '@remnawave/backend-contract'
+import { TNodeWithChannel } from '../../../api/contracts/nodes-channel-limit.contract'
 
 export type TStage = 'connecting' | 'failed' | 'session' | 'setup'
 
@@ -10,7 +10,7 @@ export interface ISshTarget {
 
 export interface ISshTab {
     id: string
-    node: GetNodeCommand.Response['response']
+    node: TNodeWithChannel
 }
 
 export interface ISshSessionStatus {

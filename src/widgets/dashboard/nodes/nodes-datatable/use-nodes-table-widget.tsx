@@ -1,7 +1,6 @@
 import { DataTableColumn } from '@kastov/mantine-datatable'
 import { ActionIcon, Avatar, Badge, Group, MultiSelect, Text, TextInput } from '@mantine/core'
 import {
-    GetNodesCommand,
     GetConfigProfilesCommand,
     GetNodeIntegrationsCommand,
     GetNodePluginsCommand
@@ -24,9 +23,16 @@ import {
     prettySiBytesUtil,
     prettySiRealtimeBytesUtil
 } from '@shared/utils/bytes'
+import {
+    bitsToBytesPerSec,
+    channelUtilization,
+    effectiveChannelLimitBits,
+    readChannelLimitBits
+} from '@shared/utils/channel-limit/channel-limit'
 import { faviconResolver } from '@shared/utils/misc'
 import { formatDurationUtil } from '@shared/utils/time-utils'
 
+import { TNodeWithChannel } from '../../../../shared/api/contracts/nodes-channel-limit.contract'
 import { NodeStatusSimplfiedBadgeWidget } from '../node-status-simplfied-badge'
 
 export type NodeStatusFilter = 'connected' | 'connecting' | 'disabled' | 'disconnected'
@@ -63,7 +69,7 @@ export function getNodesTableColumns(
     nodeIntegrations: GetNodeIntegrationsCommand.Response['response']['nodeIntegrations'],
     handleViewNode: (nodeUuid: string) => void,
     filters: NodesTableFilters
-): DataTableColumn<GetNodesCommand.Response['response'][number]>[] {
+): DataTableColumn<TNodeWithChannel>[] {
     return [
         {
             accessor: 'name',
@@ -190,6 +196,21 @@ export function getNodesTableColumns(
         },
 
         {
+            accessor: 'channelLimitBitsPerSec',
+            sortable: true,
+            title: 'Канал',
+            render: (node) => {
+                const rx = node.system?.stats.interface?.rxBytesPerSec ?? 0
+                const tx = node.system?.stats.interface?.txBytesPerSec ?? 0
+                const ceiling = bitsToBytesPerSec(
+                    effectiveChannelLimitBits(readChannelLimitBits(node))
+                )
+                const { percent } = channelUtilization(rx, tx, ceiling)
+                return `${percent}%`
+            }
+        },
+
+        {
             accessor: 'usersOnline',
             sortable: true,
             title: t('use-nodes-table-widget.online'),
@@ -201,7 +222,7 @@ export function getNodesTableColumns(
                     size="lg"
                     variant="outline"
                 >
-                    {usersOnline}
+                    {usersOnline ?? '—'}
                 </Badge>
             )
         },
@@ -426,7 +447,9 @@ export function getNodesTableColumns(
             defaultToggle: false,
             title: t('use-nodes-table-widget.total-ram'),
             render: ({ system }) =>
-                system ? prettifyBytesUtil(system.info.memoryTotal, false) : '-'
+                system && system.info.memoryTotal > 0
+                    ? prettifyBytesUtil(system.info.memoryTotal, false)
+                    : '-'
         },
         {
             accessor: 'system.info.cpuModel',

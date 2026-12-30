@@ -9,25 +9,24 @@ import {
 } from '@dnd-kit/react'
 import { Box, Container, Stack } from '@mantine/core'
 import { useListState } from '@mantine/hooks'
-import { GetNodesCommand } from '@remnawave/backend-contract'
 import { useWindowVirtualizer } from '@tanstack/react-virtual'
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { TbCpu } from 'react-icons/tb'
 
 import { showModal } from '@shared/_modals/show-modal'
 import { queryClient } from '@shared/api'
-import { nodesQueryKeys, useGetNodes, useReorderNodes } from '@shared/api/hooks'
+import { nodesQueryKeys, useReorderNodes } from '@shared/api/hooks'
+import { useDashboardNodesLive } from '@shared/api/hooks/nodes/use-dashboard-nodes-live'
 import { useIsMobile } from '@shared/hooks'
-import { filterByTag, TagFilterBar } from '@shared/ui'
+import { filterByTag } from '@shared/ui'
 import { EmptyPageLayout } from '@shared/ui/layouts/empty-page'
-import { sToMs } from '@shared/utils/time-utils'
 
 import {
     useExperimentalFeature,
-    useNodesActiveTag,
-    useViewPreferencesStoreActions
+    useNodesActiveTag
 } from '@entities/dashboard/view-preferences-store'
 
+import { TNodeWithChannel } from '../../../../shared/api/contracts/nodes-channel-limit.contract'
 import { NodeCardWidget } from '../node-card'
 import { NodesSpotlightSearchWidget } from '../nodes-spotlight-search'
 import { IProps } from './interfaces'
@@ -39,7 +38,6 @@ export const NodesTableWidget = memo((props: IProps) => {
     const { nodes, nodePlugins, nodeIntegrations } = props
 
     const activeTag = useNodesActiveTag()
-    const { setNodesActiveTag } = useViewPreferencesStoreActions()
     const isNodeIntegrationsEnabled = useExperimentalFeature('nodeIntegrations')
 
     const visibleNodes = useMemo(() => filterByTag(nodes ?? [], activeTag), [nodes, activeTag])
@@ -47,25 +45,19 @@ export const NodesTableWidget = memo((props: IProps) => {
     const [state, handlers] = useListState(visibleNodes)
 
     const [isPollingEnabled, setIsPollingEnabled] = useState(true)
-    const [draggedNode, setDraggedNode] = useState<
-        GetNodesCommand.Response['response'][number] | null
-    >(null)
+    const [draggedNode, setDraggedNode] = useState<TNodeWithChannel | null>(null)
     const [scrollMargin, setScrollMargin] = useState(0)
     const listRef = useRef<HTMLDivElement | null>(null)
     const prevStateRef = useRef(state)
     const isDraggingRef = useRef(false)
+    const suppressNodeOpenRef = useRef(false)
     const dragSnapshotRef = useRef<typeof state | null>(null)
     const activeTagRef = useRef(activeTag)
     // eslint-disable-next-line react-hooks/exhaustive-deps
     activeTagRef.current = activeTag
     const isMobile = useIsMobile()
 
-    useGetNodes({
-        rQueryParams: {
-            enabled: isPollingEnabled,
-            refetchInterval: isPollingEnabled ? sToMs(5) : false
-        }
-    })
+    useDashboardNodesLive(isPollingEnabled)
 
     const { mutate: reorderNodes } = useReorderNodes({
         mutationFns: {
@@ -80,10 +72,10 @@ export const NodesTableWidget = memo((props: IProps) => {
 
     const virtualizer = useWindowVirtualizer({
         count: state.length,
-        estimateSize: () => (isMobile ? 190 : 90),
-        overscan: 7,
+        estimateSize: () => (isMobile ? 160 : 122),
+        overscan: 16,
         scrollMargin,
-        getItemKey: (index) => state[index].uuid
+        getItemKey: (index) => state[index]?.uuid ?? index
     })
 
     useEffect(() => {
@@ -119,20 +111,43 @@ export const NodesTableWidget = memo((props: IProps) => {
     }, [state])
 
     useEffect(() => {
+        if (isDraggingRef.current) {
+            return
+        }
+
         handlers.setState(visibleNodes)
         prevStateRef.current = visibleNodes
     }, [visibleNodes])
 
     useLayoutEffect(() => {
-        if (listRef.current) {
-            setScrollMargin(listRef.current.offsetTop)
+        const updateScrollMargin = () => {
+            if (!listRef.current) return
+            const nextMargin = Math.round(
+                listRef.current.getBoundingClientRect().top + window.scrollY
+            )
+            setScrollMargin((current) => (current === nextMargin ? current : nextMargin))
         }
-    }, [])
+
+        updateScrollMargin()
+
+        const resizeObserver = new ResizeObserver(updateScrollMargin)
+        resizeObserver.observe(document.body)
+        if (listRef.current?.parentElement) {
+            resizeObserver.observe(listRef.current.parentElement)
+        }
+
+        window.addEventListener('resize', updateScrollMargin)
+        return () => {
+            resizeObserver.disconnect()
+            window.removeEventListener('resize', updateScrollMargin)
+        }
+    }, [isMobile, nodes?.length, state.length])
 
     const handleDragStart = useCallback(
         (event: DragStartEvent) => {
             setIsPollingEnabled(false)
             isDraggingRef.current = true
+            suppressNodeOpenRef.current = true
             dragSnapshotRef.current = state
             const draggedItem = state.find((item) => item.uuid === event.operation.source?.id)
             setDraggedNode(draggedItem || null)
@@ -162,6 +177,10 @@ export const NodesTableWidget = memo((props: IProps) => {
 
             const snapshot = dragSnapshotRef.current
             dragSnapshotRef.current = null
+
+            window.setTimeout(() => {
+                suppressNodeOpenRef.current = false
+            }, 50)
 
             if (event.canceled) {
                 if (snapshot) {
@@ -207,6 +226,10 @@ export const NodesTableWidget = memo((props: IProps) => {
     }, [nodes, nodePlugins, nodeIntegrations, isNodeIntegrationsEnabled])
 
     const handleViewNode = (nodeUuid: string) => {
+        if (isDraggingRef.current || suppressNodeOpenRef.current) {
+            return
+        }
+
         showModal('nodes_editNodeModal', { nodeUuid })
     }
 
@@ -220,8 +243,6 @@ export const NodesTableWidget = memo((props: IProps) => {
 
     return (
         <>
-            <TagFilterBar activeTag={activeTag} items={nodes} onChange={setNodesActiveTag} />
-
             <DragDropProvider
                 modifiers={[RestrictToVerticalAxis]}
                 onDragEnd={handleDragEnd}
@@ -248,6 +269,7 @@ export const NodesTableWidget = memo((props: IProps) => {
                                         <Box
                                             data-index={virtualItem.index}
                                             key={item.uuid}
+                                            ref={virtualizer.measureElement}
                                             style={{
                                                 position: 'absolute',
                                                 marginLeft: isMobile ? '0px' : '16px',
@@ -262,7 +284,7 @@ export const NodesTableWidget = memo((props: IProps) => {
                                                 willChange: 'transform'
                                             }}
                                         >
-                                            <div className={styles.nodeFadeIn}>
+                                            <div className={styles.nodeItem}>
                                                 <NodeCardWidget
                                                     disableReordering={activeTag !== null}
                                                     handleViewNode={handleViewNode}

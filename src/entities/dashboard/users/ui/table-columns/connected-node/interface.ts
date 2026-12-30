@@ -1,5 +1,5 @@
-import { GetNodesCommand } from '@remnawave/backend-contract'
+import { TNodeWithChannel } from '../../../../../../shared/api/contracts/nodes-channel-limit.contract'
 
 export interface IProps {
-    node: GetNodesCommand.Response['response'][number] | undefined
+    node: TNodeWithChannel | undefined
 }

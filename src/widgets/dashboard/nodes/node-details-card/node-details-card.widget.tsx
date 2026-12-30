@@ -11,15 +11,12 @@ import {
     Divider,
     Group,
     Loader,
-    Paper,
     Progress,
-    SimpleGrid,
     Text,
     ThemeIconProps,
     Tooltip
 } from '@mantine/core'
 import { modals } from '@mantine/modals'
-import { GetNodeCommand, UpdateNodeCommand } from '@remnawave/backend-contract'
 import { githubDarkTheme, JsonEditor } from 'json-edit-react'
 import { memo, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -38,23 +35,32 @@ import { XrayLogo } from '@shared/ui/logos'
 import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { SectionCard } from '@shared/ui/section-card'
 import { prettifyBytesUtil } from '@shared/utils/bytes'
+import {
+    bitsToBytesPerSec,
+    effectiveChannelLimitBits,
+    readChannelLimitBits
+} from '@shared/utils/channel-limit/channel-limit'
+import { formatCompactCount, formatInt } from '@shared/utils/misc'
 import { getNodeResetDaysUtil, getXrayUptimeUtil } from '@shared/utils/time-utils'
 
+import { TNodeWithChannel } from '../../../../shared/api/contracts/nodes-channel-limit.contract'
+import { NodeChannelLimit } from '../node-channel-limit/node-channel-limit'
+
 interface IProps {
-    node: GetNodeCommand.Response['response']
+    node: TNodeWithChannel
 }
 
 export const NodeDetailsCardWidget = memo((props: IProps) => {
     const { node } = props
 
-    const { t } = useTranslation()
+    const { i18n, t } = useTranslation()
 
     const mutationParams = {
         route: {
             uuid: node.uuid
         },
         mutationFns: {
-            onSuccess: async (node: UpdateNodeCommand.Response['response']) => {
+            onSuccess: async (node: TNodeWithChannel) => {
                 await queryClient.setQueryData(
                     QueryKeys.nodes.getNode({ uuid: node.uuid }).queryKey,
                     node
@@ -354,120 +360,138 @@ export const NodeDetailsCardWidget = memo((props: IProps) => {
             </SectionCard.Section>
             {node.isConnected && (
                 <SectionCard.Section>
-                    <SimpleGrid
-                        cols={{
-                            base: 1,
-                            xs: 2,
-                            sm: 3
-                        }}
-                        spacing="xs"
-                    >
-                        <Paper
-                            p="xs"
-                            radius="md"
-                            style={{
-                                background:
-                                    node.usersOnline! > 0
-                                        ? 'rgba(45, 212, 191, 0.08)'
-                                        : 'rgba(107, 114, 128, 0.08)',
-                                border: `1px solid ${
-                                    node.usersOnline! > 0
-                                        ? 'rgba(45, 212, 191, 0.2)'
-                                        : 'rgba(107, 114, 128, 0.2)'
-                                }`
-                            }}
+                    <Group gap={6} wrap="wrap">
+                        <Tooltip
+                            label={
+                                node.usersOnline === null || node.usersOnline === undefined
+                                    ? '—'
+                                    : (formatInt(node.usersOnline) ?? '—')
+                            }
                         >
-                            <Group gap="xs" justify="center">
+                            <Group
+                                gap={6}
+                                px={8}
+                                py={4}
+                                style={{
+                                    background:
+                                        (node.usersOnline ?? 0) > 0
+                                            ? 'rgba(45, 212, 191, 0.08)'
+                                            : 'rgba(107, 114, 128, 0.08)',
+                                    border: `1px solid ${
+                                        (node.usersOnline ?? 0) > 0
+                                            ? 'rgba(45, 212, 191, 0.2)'
+                                            : 'rgba(107, 114, 128, 0.2)'
+                                    }`,
+                                    borderRadius: 8
+                                }}
+                                wrap="nowrap"
+                            >
                                 <PiUsersDuotone
                                     color={
-                                        node.usersOnline! > 0
+                                        (node.usersOnline ?? 0) > 0
                                             ? 'var(--mantine-color-teal-5)'
                                             : 'var(--mantine-color-gray-6)'
                                     }
-                                    size={16}
+                                    size={14}
                                 />
                                 <Text
-                                    c={node.usersOnline! > 0 ? 'teal.5' : 'gray.6'}
+                                    c={(node.usersOnline ?? 0) > 0 ? 'teal.5' : 'gray.6'}
                                     fw={600}
-                                    size="sm"
+                                    size="xs"
                                 >
-                                    {node.usersOnline}
+                                    {node.usersOnline === null || node.usersOnline === undefined
+                                        ? '—'
+                                        : formatCompactCount(node.usersOnline, {
+                                              million: i18n.language.startsWith('ru') ? 'М' : 'M',
+                                              thousand: i18n.language.startsWith('ru') ? 'К' : 'K'
+                                          })}
                                 </Text>
                             </Group>
-                        </Paper>
+                        </Tooltip>
 
                         {node.versions && (
-                            <Paper
-                                p="xs"
-                                radius="md"
-                                style={{
-                                    background: 'rgba(139, 92, 246, 0.08)',
-                                    border: '1px solid rgba(139, 92, 246, 0.2)'
-                                }}
-                            >
-                                <Tooltip label={t('node-details-card.widget.xray-core-version')}>
-                                    <Group gap="xs" justify="center">
-                                        <XrayLogo color="var(--mantine-color-violet-5)" size={16} />
-                                        <Text c="violet.5" fw={600} size="sm">
-                                            {node.versions.xray}
-                                        </Text>
-                                    </Group>
-                                </Tooltip>
-                            </Paper>
+                            <Tooltip label={t('node-details-card.widget.xray-core-version')}>
+                                <Group
+                                    gap={6}
+                                    px={8}
+                                    py={4}
+                                    style={{
+                                        background: 'rgba(139, 92, 246, 0.08)',
+                                        border: '1px solid rgba(139, 92, 246, 0.2)',
+                                        borderRadius: 8
+                                    }}
+                                    wrap="nowrap"
+                                >
+                                    <XrayLogo color="var(--mantine-color-violet-5)" size={14} />
+                                    <Text c="violet.5" fw={600} size="xs">
+                                        {node.versions.xray}
+                                    </Text>
+                                </Group>
+                            </Tooltip>
                         )}
 
                         {node.xrayUptime !== 0 && (
-                            <Paper
-                                hiddenFrom="sm"
-                                p="xs"
-                                radius="md"
-                                style={{
-                                    background: 'rgba(20, 184, 166, 0.08)', // teal-500 at 8%
-                                    border: '1px solid rgba(20, 184, 166, 0.2)' // teal-500 at 20%
-                                }}
+                            <Tooltip
+                                label={t('node-stats.card.represents-the-uptime-of-the-xray-core')}
                             >
-                                <Tooltip
-                                    label={t(
-                                        'node-stats.card.represents-the-uptime-of-the-xray-core'
-                                    )}
+                                <Group
+                                    gap={6}
+                                    hiddenFrom="sm"
+                                    px={8}
+                                    py={4}
+                                    style={{
+                                        background: 'rgba(20, 184, 166, 0.08)',
+                                        border: '1px solid rgba(20, 184, 166, 0.2)',
+                                        borderRadius: 8
+                                    }}
+                                    wrap="nowrap"
                                 >
-                                    <Group gap="xs" justify="center">
-                                        <XrayLogo color="var(--mantine-color-teal-5)" size={16} />
-                                        <Text
-                                            c="teal.5"
-                                            fw={600}
-                                            size="sm"
-                                            style={{ textTransform: 'uppercase' }}
-                                        >
-                                            {getXrayUptimeUtil(node.xrayUptime)}
-                                        </Text>
-                                    </Group>
-                                </Tooltip>
-                            </Paper>
+                                    <XrayLogo color="var(--mantine-color-teal-5)" size={14} />
+                                    <Text
+                                        c="teal.5"
+                                        fw={600}
+                                        size="xs"
+                                        style={{ textTransform: 'uppercase' }}
+                                    >
+                                        {getXrayUptimeUtil(node.xrayUptime)}
+                                    </Text>
+                                </Group>
+                            </Tooltip>
                         )}
 
                         {node.versions && (
-                            <Paper
-                                p="xs"
-                                radius="md"
-                                style={{
-                                    background: 'rgba(99, 102, 241, 0.08)',
-                                    border: '1px solid rgba(99, 102, 241, 0.2)'
-                                }}
-                            >
-                                <Tooltip
-                                    label={t('node-details-card.widget.remnawave-node-version')}
+                            <Tooltip label={t('node-details-card.widget.remnawave-node-version')}>
+                                <Group
+                                    gap={6}
+                                    px={8}
+                                    py={4}
+                                    style={{
+                                        background: 'rgba(99, 102, 241, 0.08)',
+                                        border: '1px solid rgba(99, 102, 241, 0.2)',
+                                        borderRadius: 8
+                                    }}
+                                    wrap="nowrap"
                                 >
-                                    <Group gap="xs" justify="center">
-                                        <Logo color="var(--mantine-color-indigo-5)" size={16} />
-                                        <Text c="indigo.5" fw={600} size="sm">
-                                            {node.versions.node}
-                                        </Text>
-                                    </Group>
-                                </Tooltip>
-                            </Paper>
+                                    <Logo color="var(--mantine-color-indigo-5)" size={14} />
+                                    <Text c="indigo.5" fw={600} size="xs">
+                                        {node.versions.node}
+                                    </Text>
+                                </Group>
+                            </Tooltip>
                         )}
-                    </SimpleGrid>
+                    </Group>
+                </SectionCard.Section>
+            )}
+
+            {node.system?.stats.interface && (
+                <SectionCard.Section>
+                    <NodeChannelLimit
+                        ceilingBytesPerSec={bitsToBytesPerSec(
+                            effectiveChannelLimitBits(readChannelLimitBits(node))
+                        )}
+                        rxBytesPerSec={node.system.stats.interface.rxBytesPerSec ?? 0}
+                        txBytesPerSec={node.system.stats.interface.txBytesPerSec ?? 0}
+                    />
                 </SectionCard.Section>
             )}
         </SectionCard.Root>

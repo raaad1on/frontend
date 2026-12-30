@@ -1,8 +1,9 @@
 import type { ISshSessionHandle, ISshSessionStatus, ISshTab } from '../ssh-terminal.types'
 
-import { GetNodeCommand } from '@remnawave/backend-contract'
 import { createContext, use } from 'react'
 import { createStore, useStore } from 'zustand'
+
+import { TNodeWithChannel } from '../../../../api/contracts/nodes-channel-limit.contract'
 
 export const MAX_TABS = 10
 
@@ -20,7 +21,7 @@ interface IActions {
         dropSessions: () => void
         getHandle: (id: string) => ISshSessionHandle | undefined
         getStatuses: () => Record<string, ISshSessionStatus | undefined>
-        openTab: (node: GetNodeCommand.Response['response']) => TOpenTabResult
+        openTab: (node: TNodeWithChannel) => TOpenTabResult
         registerHandle: (id: string, handle: ISshSessionHandle | null) => void
         selectTab: (id: string) => void
         setStatus: (id: string, status: ISshSessionStatus) => void
@@ -29,7 +30,7 @@ interface IActions {
 
 export type TSshTabsStore = ReturnType<typeof createSshTabsStore>
 
-export function createSshTabsStore(initial?: GetNodeCommand.Response['response']) {
+export function createSshTabsStore(initial?: TNodeWithChannel) {
     const handles = new Map<string, ISshSessionHandle>()
 
     return createStore<IActions & IState>()((set, get) => ({

@@ -13,6 +13,10 @@ import { keepPreviousData } from '@tanstack/react-query'
 
 import { getUserTimezoneUtil, sToMs } from '@shared/utils/time-utils'
 
+import {
+    GetNodesBalancersResponseSchema,
+    NODES_BALANCERS_URL
+} from '../../contracts/nodes-balancers.contract'
 import { createGetQueryHook, errorHandler } from '../../tsq-helpers'
 
 const STALE_TIME = 5_000
@@ -32,6 +36,9 @@ export const systemQueryKeys = createQueryKeys('system', {
         queryKey: null
     },
     getNodesMetrics: {
+        queryKey: null
+    },
+    getNodesBalancers: {
         queryKey: null
     },
     getRemnawaveMetadata: {
@@ -115,6 +122,18 @@ export const useGetNodesMetrics = createGetQueryHook({
         refetchInterval: sToMs(30)
     },
     errorHandler: (error) => errorHandler(error, 'Get Nodes Metrics')
+})
+
+export const useGetNodesBalancers = createGetQueryHook({
+    endpoint: NODES_BALANCERS_URL,
+    responseSchema: GetNodesBalancersResponseSchema,
+    getQueryKey: () => systemQueryKeys.getNodesBalancers.queryKey,
+    rQueryParams: {
+        placeholderData: keepPreviousData,
+        staleTime: sToMs(15),
+        refetchInterval: sToMs(15)
+    },
+    errorHandler: (error) => errorHandler(error, 'Get Nodes Balancers')
 })
 
 export const useGetRemnawaveMetadata = createGetQueryHook({

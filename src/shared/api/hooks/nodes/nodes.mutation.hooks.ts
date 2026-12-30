@@ -14,12 +14,19 @@ import {
     UpdateNodeCommand
 } from '@remnawave/backend-contract'
 
+import {
+    CreateNodeWithChannelCommand,
+    DisableNodeWithChannelCommand,
+    EnableNodeWithChannelCommand,
+    ReorderNodesWithChannelCommand,
+    UpdateNodeWithChannelCommand
+} from '../../contracts/nodes-channel-limit.contract'
 import { createMutationHook } from '../../tsq-helpers'
 
 export const useCreateNode = createMutationHook({
     endpoint: CreateNodeCommand.TSQ_url,
-    bodySchema: CreateNodeCommand.RequestBodySchema,
-    responseSchema: CreateNodeCommand.ResponseSchema,
+    bodySchema: CreateNodeWithChannelCommand.RequestBodySchema,
+    responseSchema: CreateNodeWithChannelCommand.ResponseSchema,
     requestMethod: CreateNodeCommand.endpointDetails.REQUEST_METHOD,
     rMutationParams: {
         onSuccess: () => {
@@ -42,8 +49,8 @@ export const useCreateNode = createMutationHook({
 
 export const useUpdateNode = createMutationHook({
     endpoint: UpdateNodeCommand.TSQ_url,
-    bodySchema: UpdateNodeCommand.RequestBodySchema,
-    responseSchema: UpdateNodeCommand.ResponseSchema,
+    bodySchema: UpdateNodeWithChannelCommand.RequestBodySchema,
+    responseSchema: UpdateNodeWithChannelCommand.ResponseSchema,
     requestMethod: UpdateNodeCommand.endpointDetails.REQUEST_METHOD,
     rMutationParams: {
         onSuccess: () => {
@@ -89,7 +96,7 @@ export const useDeleteNode = createMutationHook({
 
 export const useEnableNode = createMutationHook({
     endpoint: EnableNodeCommand.TSQ_url,
-    responseSchema: EnableNodeCommand.ResponseSchema,
+    responseSchema: EnableNodeWithChannelCommand.ResponseSchema,
     routeParamsSchema: EnableNodeCommand.RequestParamSchema,
     requestMethod: EnableNodeCommand.endpointDetails.REQUEST_METHOD,
     rMutationParams: {
@@ -113,7 +120,7 @@ export const useEnableNode = createMutationHook({
 
 export const useDisableNode = createMutationHook({
     endpoint: DisableNodeCommand.TSQ_url,
-    responseSchema: DisableNodeCommand.ResponseSchema,
+    responseSchema: DisableNodeWithChannelCommand.ResponseSchema,
     routeParamsSchema: DisableNodeCommand.RequestParamSchema,
     requestMethod: DisableNodeCommand.endpointDetails.REQUEST_METHOD,
     rMutationParams: {
@@ -160,7 +167,7 @@ export const useRestartAllNodes = createMutationHook({
 export const useReorderNodes = createMutationHook({
     endpoint: ReorderNodesCommand.TSQ_url,
     bodySchema: ReorderNodesCommand.RequestBodySchema,
-    responseSchema: ReorderNodesCommand.ResponseSchema,
+    responseSchema: ReorderNodesWithChannelCommand.ResponseSchema,
     requestMethod: ReorderNodesCommand.endpointDetails.REQUEST_METHOD,
     rMutationParams: {
         onError: (error) => {

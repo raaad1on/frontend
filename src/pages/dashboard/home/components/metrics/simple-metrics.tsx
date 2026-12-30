@@ -9,16 +9,16 @@ export const getSimpleMetrics = (
     systemInfo: GetStatsCommand.Response['response'],
     t: TFunction
 ): IMetricCardProps[] => {
-    const { memory, nodes } = systemInfo
+    const { memory, nodes, onlineStats } = systemInfo
 
     const totalRamGB = prettifyBytesUtil(memory.total) ?? 0
     const usedRamGB = prettifyBytesUtil(memory.used) ?? 0
 
     return [
         {
-            value: nodes.totalOnline,
+            value: onlineStats.onlineNow,
             IconComponent: PiCpuDuotone,
-            title: t('simple-metrics.total-online-on-nodes'),
+            title: t('online-metrics.online-now'),
             iconVariant: 'soft',
             iconColor: 'blue'
         },

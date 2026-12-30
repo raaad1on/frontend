@@ -1,0 +1,52 @@
+.tableWrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    table-layout: fixed;
+}
+
+.table th,
+.table td {
+    padding: 4px 4px;
+    font-size: 11px;
+    vertical-align: middle;
+}
+
+.table th {
+    white-space: nowrap;
+    line-height: 1.2;
+}
+
+.tagCol {
+    width: 26%;
+}
+
+.statusCol {
+    width: 22%;
+}
+
+.delayCol {
+    width: 22%;
+}
+
+.costCol {
+    width: 12%;
+}
+
+.stdevCol {
+    width: 18%;
+}
+
+.tagText {
+    overflow-wrap: break-word;
+    word-break: normal;
+    line-height: 1.25;
+}
+
+.nowrap {
+    white-space: nowrap;
+}

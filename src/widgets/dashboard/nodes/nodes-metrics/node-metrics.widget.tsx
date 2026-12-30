@@ -26,7 +26,7 @@ import {
 import { TbServer } from 'react-icons/tb'
 
 import { showModal } from '@shared/_modals/show-modal'
-import { useGetNodesMetrics } from '@shared/api/hooks'
+import { useGetNodesMetrics, useGetSystemStats } from '@shared/api/hooks'
 import { useIsMobile } from '@shared/hooks'
 import { MetricCardShared } from '@shared/ui/metrics/metric-card'
 
@@ -35,6 +35,7 @@ import styles from './NodeDetails.module.css'
 
 export const NodeMetricsWidget = () => {
     const { data: nodeMetrics, isLoading } = useGetNodesMetrics()
+    const { data: systemInfo } = useGetSystemStats()
     const isMobile = useIsMobile()
 
     const handleNodeClick = useCallback((nodeUuid: string) => {
@@ -128,8 +129,8 @@ export const NodeMetricsWidget = () => {
                     IconComponent={PiUsersDuotone}
                     iconVariant="soft"
                     isLoading={isLoading}
-                    title="Users Online"
-                    value={overallStats?.totalUsersOnline || 0}
+                    title="Онлайн сейчас"
+                    value={systemInfo?.onlineStats.onlineNow ?? 0}
                 />
                 <MetricCardShared
                     iconColor="violet"

@@ -15,7 +15,6 @@ import {
 import { modals } from '@mantine/modals'
 import {
     GetHostsCommand,
-    GetNodesCommand,
     GetConfigProfilesCommand,
     INTERNAL_SQUADS_MODE,
     SUBSCRIPTION_TEMPLATE_TYPE
@@ -46,6 +45,7 @@ import { BaseOverlayHeader } from '@shared/ui/overlays/base-overlay-header'
 import { SingleRowOverflowList } from '@shared/ui/single-row-overflow-list'
 import { resolveCountryCode } from '@shared/utils/misc/resolve-country-code'
 
+import { TNodeWithChannel } from '../../../../shared/api/contracts/nodes-channel-limit.contract'
 import classes from './HostCard.module.css'
 
 export interface IProps {
@@ -54,7 +54,7 @@ export interface IProps {
     isDragOverlay?: boolean
     isSelected?: boolean
     item: GetHostsCommand.Response['response'][number]
-    nodesByUuid: Map<string, GetNodesCommand.Response['response'][number]>
+    nodesByUuid: Map<string, TNodeWithChannel>
     onSelect?: () => void
     viewOnly?: boolean
     disableReordering?: boolean

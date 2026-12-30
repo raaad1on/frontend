@@ -8,17 +8,19 @@ import {
     TextInput,
     ThemeIcon
 } from '@mantine/core'
-import { GeocheckByNodeCommand, GetNodeCommand } from '@remnawave/backend-contract'
+import { GeocheckByNodeCommand } from '@remnawave/backend-contract'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TbAffiliate, TbPlayerPlay, TbRoute, TbWorldSearch } from 'react-icons/tb'
 
 import { NodeIpStatusIcon, resolveNodeIpStatusMeta } from '@shared/ui/node-ips'
 
+import { TNodeWithChannel } from '../../../api/contracts/nodes-channel-limit.contract'
+
 type TSource = 'default' | 'interface' | 'ip'
 
 interface IProps {
-    node: GetNodeCommand.Response['response']
+    node: TNodeWithChannel
     onCancel: () => void
     onStart: (variables: GeocheckByNodeCommand.RequestBody) => void
 }

@@ -1,7 +1,6 @@
 import { DataTable, type DataTableSortStatus, useDataTableColumns } from '@kastov/mantine-datatable'
 import { Box, Button, Stack, Text } from '@mantine/core'
 import { useDebouncedValue } from '@mantine/hooks'
-import { GetNodesCommand } from '@remnawave/backend-contract'
 import { memo, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PiEmpty } from 'react-icons/pi'
@@ -10,28 +9,33 @@ import { showModal } from '@shared/_modals/show-modal'
 import {
     useGetConfigProfiles,
     useGetNodeIntegrations,
-    useGetNodePlugins,
-    useGetNodes
+    useGetNodePlugins
 } from '@shared/api/hooks'
+import { useDashboardNodesLive } from '@shared/api/hooks/nodes/use-dashboard-nodes-live'
 import { usePreventTableBackScroll } from '@shared/hooks'
-import { DataTableControls, LoadingScreen, sortRecords } from '@shared/ui'
-import { sToMs } from '@shared/utils/time-utils'
+import { DataTableControls, filterByTag, LoadingScreen, sortRecords } from '@shared/ui'
 
+import { useNodesActiveTag } from '@entities/dashboard/view-preferences-store'
+
+import {
+    TNodeWithChannel,
+    TDashboardNodes
+} from '../../../../shared/api/contracts/nodes-channel-limit.contract'
 import {
     getNodesTableColumns,
     type NodesTableFilters,
     type NodeStatusFilter
 } from './use-nodes-table-widget'
 
-type NodeType = GetNodesCommand.Response['response'][number]
+type NodeType = TNodeWithChannel
 
 interface IProps {
-    nodes: GetNodesCommand.Response['response'] | undefined
+    nodes: TDashboardNodes | undefined
     selectedRecords: NodeType[]
     setSelectedRecords: (records: NodeType[]) => void
 }
 
-const NODES_CACHE_KEY = 'nodes-datatable-nodes-v8'
+const NODES_CACHE_KEY = 'nodes-datatable-nodes-v9'
 const DEFAULT_SORT_STATUS: DataTableSortStatus<NodeType> = {
     columnAccessor: 'viewPosition',
     direction: 'asc'
@@ -40,6 +44,7 @@ const DEFAULT_SORT_STATUS: DataTableSortStatus<NodeType> = {
 export const NodesDataTableWidget = memo((props: IProps) => {
     const { nodes, selectedRecords, setSelectedRecords } = props
     const { t } = useTranslation()
+    const activeTag = useNodesActiveTag()
 
     const [sortStatus, setSortStatus] = useState<DataTableSortStatus<NodeType>>(DEFAULT_SORT_STATUS)
 
@@ -57,12 +62,7 @@ export const NodesDataTableWidget = memo((props: IProps) => {
     const { data: nodePlugins } = useGetNodePlugins()
     const { data: nodeIntegrations } = useGetNodeIntegrations()
 
-    useGetNodes({
-        rQueryParams: {
-            enabled: true,
-            refetchInterval: sToMs(5)
-        }
-    })
+    useDashboardNodesLive(true)
 
     usePreventTableBackScroll()
 
@@ -166,7 +166,7 @@ export const NodesDataTableWidget = memo((props: IProps) => {
     const filteredAndSortedNodes = useMemo(() => {
         if (!nodes) return []
 
-        const filtered = nodes.filter((node) => {
+        const filtered = filterByTag(nodes, activeTag).filter((node) => {
             if (
                 debouncedNameQuery &&
                 !node.name.toLowerCase().includes(debouncedNameQuery.toLowerCase())
@@ -232,6 +232,7 @@ export const NodesDataTableWidget = memo((props: IProps) => {
         return sortRecords(filtered, sortStatus)
     }, [
         nodes,
+        activeTag,
         debouncedNameQuery,
         selectedTags,
         selectedProviders,

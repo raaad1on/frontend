@@ -1,5 +1,5 @@
 import { NodePluginsHeaderActionButtonsFeature } from '@features/ui/dashboard/node-plugins/header-action-buttons'
-import { GetNodesCommand, GetNodePluginsCommand } from '@remnawave/backend-contract'
+import { GetNodePluginsCommand } from '@remnawave/backend-contract'
 import { NodePluginsGridWidget } from '@widgets/dashboard/node-plugins/node-plugins-grid/node-plugins-grid.widget'
 import { NodePluginsSpotlightWidget } from '@widgets/dashboard/node-plugins/node-plugins-spotlight'
 import { motion } from 'motion/react'
@@ -8,8 +8,10 @@ import { TbPackage } from 'react-icons/tb'
 
 import { Page, PageHeaderShared } from '@shared/ui'
 
+import { TDashboardNodes } from '../../../../../shared/api/contracts/nodes-channel-limit.contract'
+
 interface Props {
-    nodes: GetNodesCommand.Response['response']
+    nodes: TDashboardNodes
     plugins: GetNodePluginsCommand.Response['response']['nodePlugins']
 }
 

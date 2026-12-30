@@ -402,6 +402,10 @@
     "consumption": "Расход",
     "core-configuration": "Конфигурация ядра",
     "tracking-and-billing": "Учёт и биллинг",
+    "guaranteed-channel": "Гарантированный канал",
+    "channel-limit": "Потолок",
+    "channel-unit": "Единица",
+    "channel-limit-hint": "Если поле пустое, используется 1 Gbit/s.",
     "management": "Управление"
   },
   "home": {
@@ -646,7 +650,13 @@
   "nodes-realtime-metrics": {
     "widget": {
       "download-speed": "Скорость скачивания",
-      "upload-speed": "Скорость отдачи"
+      "upload-speed": "Скорость отдачи",
+      "channel-capacity": "из {{ceiling}} · {{percent}}%",
+      "tag-capacity": "нод: {{count}} · из {{ceiling}} · {{percent}}%",
+      "unique-online": "уникальные пользователи",
+      "problem-nodes": "Ноды",
+      "problem-nodes-ok": "Требуют внимания",
+      "problem-nodes-hint": "Требуют внимания"
     }
   },
   "internal-squads-usage-drawer": {
@@ -960,7 +970,10 @@
       "disable-node": "Выключить ноду",
       "config-profile-or-inbounds-is-missing": "Не задан профиль или инбаунды",
       "xray-core-version": "Версия Xray Core",
-      "remnawave-node-version": "Версия ноды, @remnawave/node"
+      "remnawave-node-version": "Версия ноды, @remnawave/node",
+      "balancers": "Балансиры",
+      "channel": "Канал",
+      "channel-limit": "лимит"
     }
   },
   "config-profiles": {
@@ -978,6 +991,25 @@
       "network": "Сеть",
       "kernel": "Ядро"
     }
+  },
+  "node-balancers-card": {
+    "title": "Балансиры",
+    "collected-at": "Снимок {{time}}",
+    "empty-pool": "Пустой пул",
+    "selected-count": "Выбрано {{count}}",
+    "selector": "Селектор",
+    "expected": "Expected",
+    "selected": "Выбраны",
+    "tag": "Тег",
+    "status": "Статус",
+    "delay": "Задержка",
+    "cost": "Cost",
+    "stdev": "Stdev",
+    "load-failed": "Не удалось загрузить состояние балансиров",
+    "no-data": "Для этой ноды нет данных балансиров",
+    "unavailable": "Состояние балансиров недоступно",
+    "no-balancers": "У этой ноды нет балансиров",
+    "dashboard-icon": "{{tag}}: живых {{alive}} из {{total}} ({{percent}}%)"
   },
   "node-stats": {
     "card": {

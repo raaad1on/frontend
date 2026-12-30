@@ -1,13 +1,16 @@
 import NiceModal, { useModal } from '@ebay/nice-modal-react'
 import { Group, Modal, Progress, Stack, Transition } from '@mantine/core'
 import { useForm, schemaResolver } from '@mantine/form'
-import { CreateNodeCommand } from '@remnawave/backend-contract'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TbCpu } from 'react-icons/tb'
 
 import { useNiceMantineModal } from '@shared/_modals/use-nice-modal'
 import { queryClient } from '@shared/api'
+import {
+    CreateNodeWithChannelCommand,
+    TCreateNodeWithChannel
+} from '@shared/api/contracts/nodes-channel-limit.contract'
 import {
     configProfilesQueryKeys,
     QueryKeys,
@@ -37,10 +40,10 @@ export const CreateNodeModal = NiceModal.create(() => {
     const [createdNodeUuid, setCreatedNodeUuid] = useState<string>()
     const [selectedPort, setSelectedPort] = useState<number>(2222)
 
-    const form = useForm<CreateNodeCommand.RequestBody>({
+    const form = useForm<TCreateNodeWithChannel>({
         name: 'create-node-form',
         mode: 'uncontrolled',
-        validate: schemaResolver(CreateNodeCommand.RequestBodySchema)
+        validate: schemaResolver(CreateNodeWithChannelCommand.RequestBodySchema)
     })
 
     const { mutate: createNode, isPending: isCreateNodePending } = useCreateNode({
