@@ -14,6 +14,10 @@ import {
     GetNodeWithChannelCommand,
     GetNodesWithChannelCommand
 } from '../../contracts/nodes-channel-limit.contract'
+import {
+    GetNodesDashboardSnapshotCommand,
+    NODES_DASHBOARD_SNAPSHOT_URL
+} from '../../contracts/nodes-dashboard-snapshot.contract'
 import { createGetQueryHook, errorHandler } from '../../tsq-helpers'
 
 export const nodesQueryKeys = createQueryKeys('nodes', {
@@ -27,6 +31,9 @@ export const nodesQueryKeys = createQueryKeys('nodes', {
         queryKey: null
     },
     getAllTags: {
+        queryKey: null
+    },
+    getDashboardSnapshot: {
         queryKey: null
     },
     getNodeMetadata: (route: GetNodeMetadataCommand.RequestParams) => ({
@@ -44,6 +51,21 @@ export const useGetNodes = createGetQueryHook({
         placeholderData: keepPreviousData
     },
     errorHandler: (error) => errorHandler(error, 'Get All Nodes')
+})
+
+export const useGetNodesDashboardSnapshot = createGetQueryHook({
+    endpoint: NODES_DASHBOARD_SNAPSHOT_URL,
+    responseSchema: GetNodesDashboardSnapshotCommand.ResponseSchema,
+    getQueryKey: () => nodesQueryKeys.getDashboardSnapshot.queryKey,
+    rQueryParams: {
+        refetchOnMount: true,
+        staleTime: sToMs(5),
+        placeholderData: keepPreviousData,
+        retry: false
+    },
+    errorHandler: (error) => {
+        throw error
+    }
 })
 
 export const useGetNode = createGetQueryHook({

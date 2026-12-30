@@ -9,12 +9,11 @@ import { showModal } from '@shared/_modals/show-modal'
 import {
     useGetConfigProfiles,
     useGetNodeIntegrations,
-    useGetNodePlugins,
-    useGetNodes
+    useGetNodePlugins
 } from '@shared/api/hooks'
+import { useDashboardNodesLive } from '@shared/api/hooks/nodes/use-dashboard-nodes-live'
 import { usePreventTableBackScroll } from '@shared/hooks'
 import { DataTableControls, filterByTag, LoadingScreen, sortRecords } from '@shared/ui'
-import { sToMs } from '@shared/utils/time-utils'
 
 import { useNodesActiveTag } from '@entities/dashboard/view-preferences-store'
 
@@ -63,12 +62,7 @@ export const NodesDataTableWidget = memo((props: IProps) => {
     const { data: nodePlugins } = useGetNodePlugins()
     const { data: nodeIntegrations } = useGetNodeIntegrations()
 
-    useGetNodes({
-        rQueryParams: {
-            enabled: true,
-            refetchInterval: sToMs(5)
-        }
-    })
+    useDashboardNodesLive(true)
 
     usePreventTableBackScroll()
 

@@ -15,11 +15,11 @@ import { TbCpu } from 'react-icons/tb'
 
 import { showModal } from '@shared/_modals/show-modal'
 import { queryClient } from '@shared/api'
-import { nodesQueryKeys, useGetNodes, useReorderNodes } from '@shared/api/hooks'
+import { nodesQueryKeys, useReorderNodes } from '@shared/api/hooks'
+import { useDashboardNodesLive } from '@shared/api/hooks/nodes/use-dashboard-nodes-live'
 import { useIsMobile } from '@shared/hooks'
 import { filterByTag } from '@shared/ui'
 import { EmptyPageLayout } from '@shared/ui/layouts/empty-page'
-import { sToMs } from '@shared/utils/time-utils'
 
 import {
     useExperimentalFeature,
@@ -57,12 +57,7 @@ export const NodesTableWidget = memo((props: IProps) => {
     activeTagRef.current = activeTag
     const isMobile = useIsMobile()
 
-    useGetNodes({
-        rQueryParams: {
-            enabled: isPollingEnabled,
-            refetchInterval: isPollingEnabled ? sToMs(5) : false
-        }
-    })
+    useDashboardNodesLive(isPollingEnabled)
 
     const { mutate: reorderNodes } = useReorderNodes({
         mutationFns: {
